@@ -89,7 +89,7 @@ object BackTest {
    * @param map
    */
   def incrementBacktest(map: mutable.HashMap[String, List[ModuleHistoryDailyData]]): Unit = {
-    
+
     val incrementBacktestFinishModules = ListBuffer[IModel]()
     val incrementCount = new AtomicInteger(0)
     map.toList.foreach(tp2 => {
@@ -145,7 +145,7 @@ object BackTest {
         val stockCode = jsonObj.get("stockCode").asInstanceOf[String]
         val stockName = jsonObj.get("stockName").asInstanceOf[String]
         val tradedate = jsonObj.get("tradedate").asInstanceOf[String]
-        ! map.get(stockCode).isEmpty 
+        !map.get(stockCode).isEmpty
           && map.get(stockCode).get.filter(_.trade_date.equals(tradedate)).size > 0
       }).foreach(jsonObj=> {
 
@@ -157,7 +157,7 @@ object BackTest {
         val dailyList = map.get(stockCode).get
         //todo 寻找买点
         val buy = dailyList.filter(_.trade_date.equals(tradedate)).head
-        
+
         buyDateList += buy.trade_date //记录购买日期
 
         val buy_tsStock = Dataset_all_stocks_csv_file.getTsStock(buy.ts_code)
@@ -224,7 +224,7 @@ object BackTest {
           lines += line
 
         }
- 
+
         
       })
       
