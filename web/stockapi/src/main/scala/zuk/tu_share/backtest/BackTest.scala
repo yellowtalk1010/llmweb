@@ -15,7 +15,7 @@ import zuk.utils.SendMail
 import java.io.{File, FileOutputStream}
 import java.math.{BigDecimal, RoundingMode}
 import java.text.SimpleDateFormat
-import java.util
+import java.{math, util}
 import java.util.Date
 import java.util.concurrent.atomic.AtomicInteger
 import scala.beans.BeanProperty
@@ -229,7 +229,11 @@ object BackTest {
       })
       
       //计算胜率
-      val victoryRate = new BigDecimal(victoryStockList.size).divide(new BigDecimal(count.get()), 4, RoundingMode.UP)
+      val victoryRate = if (count.get() == 0) {
+        math.BigDecimal.ZERO
+      } else {
+        new BigDecimal(victoryStockList.size).divide(new BigDecimal(count.get()), 4, RoundingMode.UP)
+      }
       //胜率保存到properties中
       Dataset_module_history_rtk_dir.getProperties().put(clsName.toUpperCase, victoryRate.toString)
       val line = s"${clsName}胜率：${victoryRate}，${iModel.desc()}，" +
