@@ -35,6 +35,8 @@ object BackTest {
   
   var incrementBacktestModNameSet = Array(
     classOf[MA7_Model],
+    classOf[MA11_Model],
+    classOf[MA9_1_Model],
     classOf[MA9_Model]
   ).map(_.getSimpleName.toUpperCase).toSet
 
@@ -42,13 +44,13 @@ object BackTest {
   var fullBacktestModNameSet = Array(
     classOf[MA4_Model],
     classOf[MA5_Model],
-    classOf[MA7_1_Model],
+//    classOf[MA7_1_Model],
     classOf[MA8_Model], //这个只做回测，不做引擎分析
-    classOf[MA9_1_Model],
+//    classOf[MA9_1_Model],
     classOf[MA10_Model], //这个只做回测，不做引擎分析
-    classOf[MA11_Model],
-    classOf[MA7_Model],
-    classOf[MA9_Model]
+//    classOf[MA11_Model],
+//    classOf[MA7_Model],
+//    classOf[MA9_Model]
   ).map(_.getSimpleName.toUpperCase).toSet
 
   /***
