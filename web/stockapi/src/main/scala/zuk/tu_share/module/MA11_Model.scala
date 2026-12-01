@@ -31,9 +31,13 @@ class MA11_Model extends IModel {
         val lowChange = new BigDecimal(head.high.toFloat - e.low.toFloat).divide(new BigDecimal(e.low.toFloat), 4, RoundingMode.UP).floatValue() * 100
         lowChange >= 50
       })
-      if(list.size > 0){
+      val tsStock = super.findTsStock(head.ts_code)
+      val upperPrice = tsStock.calcUpperLimit(tsStock.ts_code, head.pre_close.toFloat)
+      val lowerPrice = tsStock.calcLowerLimit(tsStock.ts_code, head.pre_close.toFloat)
+      if(list.size > 0 
+        && head.close.toFloat < upperPrice.floatValue()) //未涨停
+      {
         reason = s"相比${list.head.trade_date}最低价涨幅50%以上"
-        val tsStock = super.findTsStock(head.ts_code)
         this.stockDto = new StockDto(head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
       }
     }
