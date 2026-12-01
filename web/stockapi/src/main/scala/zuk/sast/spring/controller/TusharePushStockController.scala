@@ -242,6 +242,8 @@ class TusharePushStockController {
     if (coolDtos != null && coolDtos.size > 0) {
       log.info(s"跌停的日期：${coolDtos.groupBy(_.tradedate).map(_._1).mkString(";")}")
     }
+    
+    //todo 分词
     val coolConcepts = coolDtos.map(_.concept).toList
     val coolFenCiList = FenCi_Util.createFenCi(coolConcepts)._1.take(50)
 
