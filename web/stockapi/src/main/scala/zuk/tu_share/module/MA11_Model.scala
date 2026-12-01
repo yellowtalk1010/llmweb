@@ -23,20 +23,21 @@ class MA11_Model extends IModel {
   override def backTestStep: Int = 10
 
   override def run(days: List[ModuleHistoryDailyData]): Unit = {
-    val LEN = 10 //历史10个交易日
-    if(days.size > LEN){
-      val takeDays = days.take(LEN)
+    
+    if(days.size > 60){
+      val LEN = 7 //历史7个交易日
+      val takeDays = days.take(LEN) //
       val head = days.head
       val list = days.take(LEN).filter(e=>{
         val lowChange = new BigDecimal(head.high.toFloat - e.low.toFloat).divide(new BigDecimal(e.low.toFloat), 4, RoundingMode.UP).floatValue() * 100
-        lowChange >= 50
+        lowChange >= 40 //涨幅40%
       })
       val tsStock = super.findTsStock(head.ts_code)
       val upperPrice = tsStock.calcUpperLimit(tsStock.ts_code, head.pre_close.toFloat)
       val lowerPrice = tsStock.calcLowerLimit(tsStock.ts_code, head.pre_close.toFloat)
       if(list.size > 0 
-        && head.close.toFloat < upperPrice.floatValue()) //未涨停
-      {
+        && head.close.toFloat < upperPrice.floatValue() //未涨停
+      ) {
         reason = s"相比${list.head.trade_date}最低价涨幅50%以上"
         this.stockDto = new StockDto(head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
       }
