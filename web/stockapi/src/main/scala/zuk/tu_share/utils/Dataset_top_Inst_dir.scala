@@ -46,19 +46,16 @@ object Dataset_top_Inst_dir {
    * @param tscode
    * @return
    */
-  def existTopInst(tscode: String, tradedate: String = null): String = {
-    val ls = topInstMap.asScala.flatMap(_._2.asScala).filter(e=>{
-      if(StringUtils.isBlank(tradedate)){
+  def existTopInst(tscode: String, tradedate: String = "999999999"): String = {
+    val ls = topInstMap.asScala.toList
+      .sortBy(_._1.toLong)
+      .filter(e=>e._1.toLong < tradedate.toLong)
+      .flatMap(_._2.asScala.sortBy(_.trade_date.toLong))
+      .filter(e=>{
         e.ts_code.equals(tscode)
-      }
-      else {
-        e.trade_date.equals(tradedate) && e.ts_code.equals(tscode)
-      }
     })
     val groupLs = ls.groupBy(_.trade_date).toList.sortBy(e=>(e._1)).reverse
-    //groupLs.map(_._1).foreach(println)
-//    val size = groupLs.size
-//    size
+
     if(groupLs.size==0){
       ""
     }

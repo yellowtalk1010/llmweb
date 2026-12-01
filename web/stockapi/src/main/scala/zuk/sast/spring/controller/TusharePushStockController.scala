@@ -409,8 +409,8 @@ class TusharePushStockController {
 //              s"${e._1}【${e._2}/${coolConcepts.size}】"
 //            }).mkString("; ")
 
-          //是否出现在龙虎榜中
-          stockResultJson.topInstitutions = Dataset_top_Inst_dir.existTopInst(stockResultJson.ts_code)
+          //todo 计算龙虎榜信息
+          stockResultJson.topInstitutions = Dataset_top_Inst_dir.existTopInst(stockResultJson.ts_code, trade_date)
 
           //
           if(allAttentionCodes.contains(stockResultJson.ts_code)){

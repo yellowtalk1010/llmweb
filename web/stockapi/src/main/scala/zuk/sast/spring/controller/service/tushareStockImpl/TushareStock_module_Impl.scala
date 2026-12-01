@@ -127,7 +127,8 @@ class TushareStock_module_Impl extends ITushareStockService {
       //
       dto.tradedate = modTBResDto.tradedate
 
-      dto.topInstitutions = Dataset_top_Inst_dir.existTopInst(dto.stockCode)
+      //todo 计算龙虎榜数据
+      dto.topInstitutions = Dataset_top_Inst_dir.existTopInst(dto.stockCode, dto.tradedate)
 
       val optionTp3 = IncreateDecreateRateDescUtil.getDescription(dto.stockCode)
 
