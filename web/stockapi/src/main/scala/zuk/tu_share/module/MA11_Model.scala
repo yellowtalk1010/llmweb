@@ -23,9 +23,9 @@ class MA11_Model extends IModel {
   override def backTestStep: Int = 10
 
   override def run(days: List[ModuleHistoryDailyData]): Unit = {
-    
-    if(days.size > 60){
-      val LEN = 7 //历史7个交易日
+
+    val LEN = 7 //历史7个交易日
+    if(days.size > LEN){
       val takeDays = days.take(LEN) //
       val head = days.head
       val list = days.take(LEN).filter(e=>{
