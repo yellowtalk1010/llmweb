@@ -9,7 +9,7 @@ import scala.beans.BeanProperty
  * @param ts_code tushare股票代码
  */
 class TsStock(@BeanProperty var ts_code: String) extends TsCodeSplit, TsCodeBoard {
-  
+
   splitTsCode(this.ts_code)
 
   @BeanProperty var symbol: String = _      //股票代码
@@ -33,13 +33,13 @@ class TsStock(@BeanProperty var ts_code: String) extends TsCodeSplit, TsCodeBoar
     name = ""
   }
 
-//  def this(@BeanProperty stockCode: String) = {
-//    this()
-//    this.ts_code = stockCode
-//    super.splitTsCode(ts_code)
-//    this.eastmoneyURL = createEastmoneyURL()
-//    this.conceptURL = createConceptURL()
-//  }
+  //  def this(@BeanProperty stockCode: String) = {
+  //    this()
+  //    this.ts_code = stockCode
+  //    super.splitTsCode(ts_code)
+  //    this.eastmoneyURL = createEastmoneyURL()
+  //    this.conceptURL = createConceptURL()
+  //  }
 
   def this(@BeanProperty stockCode: String,
            @BeanProperty stockName: String) = {
@@ -47,17 +47,17 @@ class TsStock(@BeanProperty var ts_code: String) extends TsCodeSplit, TsCodeBoar
     this.name = stockName
   }
 
-//  /***
-//   * 更新最新名字
-//   * @return
-//   */
-//  def lastestName(): TsStock = {
-//    val optStock = TushareAllStocks.getTsStock(this.ts_code)
-//    if(!optStock.isEmpty){
-//      this.name = optStock.get.name
-//    }
-//    this
-//  }
+  //  /***
+  //   * 更新最新名字
+  //   * @return
+  //   */
+  //  def lastestName(): TsStock = {
+  //    val optStock = TushareAllStocks.getTsStock(this.ts_code)
+  //    if(!optStock.isEmpty){
+  //      this.name = optStock.get.name
+  //    }
+  //    this
+  //  }
 
   private def createEastmoneyURL() = {
     try {
@@ -84,7 +84,7 @@ class TsStock(@BeanProperty var ts_code: String) extends TsCodeSplit, TsCodeBoar
     }
     this.conceptURL
   }
-  
+
   private def create_ZJLX_URL() = {
     try {
       this.zjlxURL = s"https://data.eastmoney.com/zjlx/${s_0}.html"
