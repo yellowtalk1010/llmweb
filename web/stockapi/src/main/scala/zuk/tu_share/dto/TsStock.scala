@@ -8,7 +8,7 @@ import scala.beans.BeanProperty
  *
  * @param ts_code tushare股票代码
  */
-class TsStock(@BeanProperty var ts_code: String) extends TsCodeSplit{
+class TsStock(@BeanProperty var ts_code: String) extends TsCodeSplit {
   
   splitTsCode(this.ts_code)
 
