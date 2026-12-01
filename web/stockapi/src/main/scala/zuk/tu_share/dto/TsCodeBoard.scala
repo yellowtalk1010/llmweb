@@ -1,10 +1,28 @@
 package zuk.tu_share.dto
 
 import java.math
-import java.math.BigDecimal
+import java.math.{BigDecimal, RoundingMode}
 
 
 trait TsCodeBoard {
+
+  /***
+   * 计算涨停价（四舍五入到分）
+   * 
+   * @param tsCode 股票代码
+   * @param preClose 上一个交易日的收盘价
+   * @return
+   */
+  def calcUpperLimit(tsCode: String, preClose: Float): BigDecimal = {
+    new BigDecimal(preClose).multiply(math.BigDecimal.ONE.add(this.getLimitRatio(tsCode))).setScale(2, RoundingMode.HALF_UP)
+  }
+
+  /** 
+   * 计算跌停价（四舍五入到分） 
+   * */
+  def calcLowerLimit(tsCode: String, preClose: Float): BigDecimal = {
+    new BigDecimal(preClose).multiply(math.BigDecimal.ONE.subtract(this.getLimitRatio(tsCode))).setScale(2, RoundingMode.HALF_UP)
+  }
 
   /***
    * 计算股票所在板块的名称
@@ -19,7 +37,7 @@ trait TsCodeBoard {
    * @param tsCode
    * @return
    */
-  def getLimitRatio(tsCode: String): BigDecimal = this.getBoard(tsCode)._2
+  private def getLimitRatio(tsCode: String): BigDecimal = this.getBoard(tsCode)._2
 
   /***
    * 根据股票代码计算股票所在板块
@@ -51,7 +69,7 @@ trait TsCodeBoard {
       new Tuple2[String, BigDecimal]("北交所", new BigDecimal(0.1))
     }
     else {
-      new Tuple2[String, BigDecimal]("未知板块", math.BigDecimal.ZERO)
+      new Tuple2[String, BigDecimal]("未知板块", new BigDecimal(0.1))
     }
   }
 
