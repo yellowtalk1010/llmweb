@@ -336,12 +336,9 @@ class TusharePushStockController {
 
     pushStocks.flatMap(e=>e._2 ++ e._3).foreach(e=>{
 
-      if (e.ts_code.startsWith("688")) {
-        e.name = e.name + "【科创】"
-      }
-      else if (e.ts_code.startsWith("920")) {
-        e.name = s"${e.name}【北交所】"
-      }
+      val tsStock = new TsStock(e.ts_code)
+      val boardName = tsStock.getBoardName(e.ts_code)
+      e.name = s"${e.name}【${boardName}】" //添加股票所在板块，深圳主板，上海主板，创业，科创，北交等。
 
       val historyTimes = TushareStock_module_Impl.modelTestbackResultMap.asScala.map(tp2 => {
         val times = tp2._2.filter(_.stockCode.equals(e.ts_code))
