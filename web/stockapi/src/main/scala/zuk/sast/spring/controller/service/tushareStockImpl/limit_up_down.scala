@@ -88,14 +88,12 @@ private abstract class limit_up_down {
       dto.tradedate = e.trade_date
       dto.stockCode = e.ts_code
       dto.name = e.name
-      if (dto.stockCode.startsWith("688")) {
-        dto.name = s"${dto.name}【科创】"
-      }
-      else if (dto.stockCode.startsWith("920")) {
-        dto.name = s"${dto.name}【北交所】"
-      }
-      dto.concept = this.tushareConceptComponent.getStockConceptInfo(dto.stockCode)
+
       val tsStock = new TsStock(dto.stockCode)
+      val boardName = tsStock.getBoardName(dto.stockCode)
+      dto.name = s"${dto.name}【${boardName}】" //所属主板、创业板、科创、北交
+
+      dto.concept = this.tushareConceptComponent.getStockConceptInfo(dto.stockCode)
       dto.eastmoneyURL = tsStock.eastmoneyURL
       dto.conceptURL = tsStock.conceptURL
       dto.zjlxURL = tsStock.zjlxURL

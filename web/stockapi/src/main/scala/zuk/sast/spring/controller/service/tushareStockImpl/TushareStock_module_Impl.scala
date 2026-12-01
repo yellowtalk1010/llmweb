@@ -107,16 +107,15 @@ class TushareStock_module_Impl extends ITushareStockService {
       dto.selectModel = modTBResDto.stockType
       dto.stockCode = modTBResDto.stockCode
       dto.name = modTBResDto.stockName
-      if (dto.stockCode.startsWith("688")) {
-        dto.name = s"${dto.name}【科创】"
-      }
-      else if (dto.stockCode.startsWith("920")) {
-        dto.name = s"${dto.name}【北交所】"
-      }
+
+      val tsStock = new TsStock(dto.stockCode)
+      val boardName = tsStock.getBoardName(dto.stockCode)
+      dto.name = s"${dto.name}【${boardName}】" //所属主板、创业板、科创、北交
+
       if(StringUtils.isNotBlank(modTBResDto.status)) {
         dto.name = s"${dto.name}【回测${modTBResDto.status}】"
       }
-      
+
 
       //计算历史出现的次数
       val totalList = ls.filter(_.stockCode.equals(dto.stockCode)).filter(_.tradedate.toLong < modTBResDto.tradedate.toLong).sortBy(e => e.tradedate).reverse
@@ -134,7 +133,6 @@ class TushareStock_module_Impl extends ITushareStockService {
 
       dto.remark = optionTp3.get._4
       dto.concept = this.tushareConceptComponent.getStockConceptInfo(dto.stockCode)
-      val tsStock = new TsStock(modTBResDto.stockCode)
       dto.eastmoneyURL = tsStock.eastmoneyURL
       dto.conceptURL = tsStock.conceptURL
       dto.zjlxURL = tsStock.zjlxURL

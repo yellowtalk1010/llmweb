@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service
 import zuk.sast.spring.controller.TushareStockControllerDTO
 import zuk.sast.spring.controller.component.{TushareConceptComponent, TushareInitMA4ModelMA5ModelComponent}
 import zuk.sast.spring.controller.service.tushareStockImpl.TushareStock_My_Impl
+import zuk.tu_share.dto.TsStock
 import zuk.tu_share.utils.{Dataset_all_stocks_csv_file, Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
 
 import java.util
@@ -43,12 +44,9 @@ class TushareStock_My_Impl extends ITushareStockService {
 
 
         //todo 区分股票类型
-        if (dto.stockCode.startsWith("688")) {
-          dto.name = s"${dto.name}【科创】"
-        }
-        else if (dto.stockCode.startsWith("920")) {
-          dto.name = s"${dto.name}【北交所】"
-        }
+        val tsStock = new TsStock(dto.stockCode)
+        val boardName = tsStock.getBoardName(dto.stockCode)
+        dto.name = s"${dto.name}【${boardName}】" //所属主板、创业板、科创、北交
         
 
         //todo 计算改股票在各模型中出现的次数
