@@ -128,12 +128,14 @@ class MA7_Model extends IModel {
 
       val tsStock = Dataset_all_stocks_csv_file.getTsStock(days.head.ts_code)
       val head = days.head
+      val upperPrice = tsStock.calcUpperLimit(head.ts_code, head.pre_close.toFloat) //涨停价
 
       this.similartyDto = SimilartyUtil.getTsCode(head.ts_code, head.trade_date)
 
       if(similartyDto != null 
         && similartyDto.sampleNumber > 0 
         && similartyDto.winate > 0.6
+        && head.close.toFloat < upperPrice.floatValue()  //未涨停
       ){
         //添加形态分析
         stockDto = new StockDto(days.head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
