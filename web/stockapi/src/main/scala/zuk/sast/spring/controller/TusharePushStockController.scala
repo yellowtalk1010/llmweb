@@ -344,7 +344,7 @@ class TusharePushStockController {
         val times = tp2._2.filter(_.stockCode.equals(e.ts_code))
           .filter(_.tradedate.toLong < e.tradeDate.toLong)
           .size
-        
+
         if(times==0){
           ""
         }
