@@ -77,7 +77,6 @@ class TushareStockController {
 
     Executor_Service.execute(() => {
        //TODO
-      this.all("", "", "", "")
     })
   }
   
