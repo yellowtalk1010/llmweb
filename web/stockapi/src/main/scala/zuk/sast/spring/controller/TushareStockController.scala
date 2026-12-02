@@ -75,9 +75,9 @@ class TushareStockController {
   @PostConstruct
   def init(): Unit = {
 
-
     Executor_Service.execute(() => {
        //TODO
+      this.all("", "", "", "")
     })
   }
   
