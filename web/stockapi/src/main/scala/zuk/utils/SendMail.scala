@@ -1,7 +1,11 @@
 package zuk.utils
 
-import javax.mail._
-import javax.mail.internet._
+import jakarta.mail._
+import jakarta.mail.internet._
+import jakarta.mail.Authenticator
+import jakarta.mail.PasswordAuthentication
+import jakarta.mail.Transport
+
 import java.util.Properties
 
 object SendMail {
@@ -52,8 +56,7 @@ object SendMail {
       // 发送邮件
 //      Transport.send(message)
 
-      import com.sun.mail.smtp.SMTPTransport
-      val transport = new SMTPTransport(session, null)
+      val transport = session.getTransport("smtp")
       transport.connect(SMTP_HOST, senderEmail, authCode)
       transport.sendMessage(message, message.getAllRecipients)
 //      println("邮件发送成功！")
