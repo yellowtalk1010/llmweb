@@ -20,9 +20,6 @@ object ParseCammandParam {
         case "-back_step" =>
           ParseCammandParam.param.back_step = args(i + 1).toInt
           println(s"回测跨步${ParseCammandParam.param.back_step}")
-        case "-back_full" =>
-          println("全量数据回测")
-          ParseCammandParam.param.back_full = true
         case "-json" =>
           ParseCammandParam.param.json = true
         case "-wrate" =>
@@ -48,8 +45,7 @@ class ParseCammandParam {
   var back: Boolean = false
   //回测80个交易日
   var back_step: Int = 80
-  //是否全量回测，默认增量回测
-  var back_full: Boolean = false
+
   //是否输出json格式
   var json: Boolean = false
   //模型引擎的分析结果是否发送邮件（回测结果是必须发送邮件的）

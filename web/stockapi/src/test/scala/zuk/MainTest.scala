@@ -35,7 +35,7 @@ class MainTest extends AnyFunSuite {
 //    //增量回测
 //    BackTest.incrementBacktestModNameSet = Set.empty
 
-    val args = Array("-engine_path", "D:\\development\\github\\tushare\\111\\gitee_stockapi\\", "-back", "-back_full", "-back_step", "80")
+    val args = Array("-engine_path", "D:\\development\\github\\tushare\\111\\gitee_stockapi\\", "-back", "-back_step", "80")
     zuk.Main.main(args)
   }
 
