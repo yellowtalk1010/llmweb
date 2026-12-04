@@ -1,16 +1,6 @@
 {
   "resources":{
     "includes":[
-      { "pattern": "META-INF/javamail\\.default\\.address\\.map" },
-      { "pattern": "META-INF/javamail\\.address\\.map" },
-      { "pattern": "META-INF/javamail\\.default\\.providers" },
-      { "pattern": "META-INF/javamail\\.providers" },
-      { "pattern": "META-INF/mailcap" },
-      { "pattern": "META-INF/mailcap\\.default" },
-      { "pattern": "META-INF/services/javax\\.mail\\.Provider" },
-      {"pattern":"\\QMETA-INF/javamail.address.map\\E"},
-      {"pattern":"\\QMETA-INF/javamail.charset.map\\E"},
-      {"pattern":"\\QMETA-INF/javamail.default.address.map\\E"},
       {"pattern":"\\QMETA-INF/mailcap.default\\E"},
       {"pattern":"\\QMETA-INF/mailcap\\E"},
       {"pattern":"\\QMETA-INF/services/java.lang.System$LoggerFinder\\E"},
