@@ -32,7 +32,8 @@ case class BackTestDto() {
 }
 
 object BackTest {
-  
+
+  //增量回测模型名称集
   var incrementBacktestModNameSet = Array(
     classOf[MA7_Model],
     classOf[MA11_Model],
@@ -40,7 +41,7 @@ object BackTest {
     classOf[MA9_Model]
   ).map(_.getSimpleName.toUpperCase).toSet
 
-
+  //全量回测模型名称集
   var fullBacktestModNameSet = Array(
     classOf[MA4_Model],
     classOf[MA5_Model],
@@ -59,6 +60,10 @@ object BackTest {
    * @param map
    */
   def fullBacktest(map: mutable.HashMap[String, List[ModuleHistoryDailyData]]): Unit = {
+
+    if(fullBacktestModNameSet.size == 0){
+      return
+    }
     
     val funllBacktestFinishModules = ListBuffer[IModel]()
     val fullCount = new AtomicInteger(0)
@@ -91,6 +96,10 @@ object BackTest {
    * @param map
    */
   def incrementBacktest(map: mutable.HashMap[String, List[ModuleHistoryDailyData]]): Unit = {
+
+    if(incrementBacktestModNameSet.size == 0){
+      return
+    }
 
     val incrementBacktestFinishModules = ListBuffer[IModel]()
     val incrementCount = new AtomicInteger(0)
