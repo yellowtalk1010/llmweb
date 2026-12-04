@@ -102,6 +102,7 @@
 <!--            <artifactId>javax.mail</artifactId>-->
 <!--            <version>1.6.2</version>-->
 <!--        </dependency>-->
+        <!-- 上面的mail在graalvm中需要自己配置resource/MEAT-INF/,下面的mail已经内置好了 -->
         <dependency>
             <groupId>jakarta.mail</groupId>
             <artifactId>jakarta.mail-api</artifactId>
