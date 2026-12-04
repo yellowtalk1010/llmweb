@@ -17,23 +17,23 @@ class MainTest extends AnyFunSuite {
     zuk.Main.main(args)
   }
   
-  test("aaabbbccc"){
-    var num = 10000.0
-    for (i <- 0 until 240) {
-      num = num + num * 0.015
-    }
-    println(num)
-  }
+//  test("aaabbbccc"){
+//    var num = 10000.0
+//    for (i <- 0 until 240) {
+//      num = num + num * 0.015
+//    }
+//    println(num)
+//  }
 
   test("main回测测试") {
 
     //全量回测
-    BackTest.fullBacktestModNameSet = Array(
-      classOf[MA11_Model]
-    ).map(_.getSimpleName.toUpperCase).toSet
-
-    //增量回测
-    BackTest.incrementBacktestModNameSet = Set.empty
+//    BackTest.fullBacktestModNameSet = Array(
+//      classOf[MA11_Model]
+//    ).map(_.getSimpleName.toUpperCase).toSet
+//
+//    //增量回测
+//    BackTest.incrementBacktestModNameSet = Set.empty
 
     val args = Array("-engine_path", "D:\\development\\github\\tushare\\111\\gitee_stockapi\\", "-back", "-back_full", "-back_step", "80")
     zuk.Main.main(args)
