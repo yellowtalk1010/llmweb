@@ -31,12 +31,13 @@ object Main {
     if (ParseCammandParam.param.back){
       //回测
       val map = Dataset_module_history_rtk_dir.loadModelAnalysisDataSet.filter(_._2.size > 100)
-      
-      println("全量回测")
-      BackTest.fullBacktest(map)
-      
+
       println("增量回测")
       BackTest.incrementBacktest(map)
+
+      println("全量回测")
+      BackTest.fullBacktest(map)
+
 
       System.exit(1)
     }
