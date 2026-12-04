@@ -58,15 +58,15 @@ trait IModel {
       //历史上30天出现过涨停次数
       if (days.size > max) {
         val size = days.take(max).filter(_.change.toFloat >= 9.0).size
-        s"${size}/30涨"
+        s"${size}/30涨9.0"
       }
       else {
         val size = days.filter(_.change.toFloat >= 9.0).size
-        s"${size}/${days.size}涨"
+        s"${size}/${days.size}涨9.0"
       }
     }
     catch
-      case exception: Exception => "0/0涨"
+      case exception: Exception => "0/0涨9.0"
   }
 
   def limitDown(days: List[ModuleHistoryDailyData]): String = {
@@ -75,15 +75,15 @@ trait IModel {
       //历史上30天出现过涨停次数
       if (days.size > max) {
         val size = days.take(max).filter(_.change.toFloat <= -9.0).size
-        s"${size}/30跌"
+        s"${size}/30跌9.0"
       }
       else {
         val size = days.filter(_.change.toFloat <= -9.0).size
-        s"${size}/${days.size}跌"
+        s"${size}/${days.size}跌9.0"
       }
     }
     catch
-      case exception: Exception => "0/0跌"
+      case exception: Exception => "0/0跌9.0"
   }
 
   def changeUpRate(days: List[ModuleHistoryDailyData]): Float = {
