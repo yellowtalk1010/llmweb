@@ -254,7 +254,8 @@ object BackTest {
         s"最大本金${buyDateList.groupBy(e=>e).toList.sortBy(_._2.size).reverse.head._2.size }，" +
         s"平均本金${new BigDecimal(buyDateList.groupBy(e=>e).toList.map(e=>e._2.size).sum)
           .divide(new BigDecimal(buyDateList.groupBy(e=>e).toList.size), 2, RoundingMode.UP)
-          .floatValue()} "
+          .floatValue()}，" +
+        s"${buyDateList.groupBy(e=>e).toList.size}个交易日"
       lines += line
       println(line)
 
