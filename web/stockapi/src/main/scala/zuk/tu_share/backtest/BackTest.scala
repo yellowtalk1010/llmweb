@@ -250,7 +250,8 @@ object BackTest {
       val line = s"${clsName}胜率：${victoryRate}，${iModel.desc()}，" +
         s"攒${new BigDecimal(moneyWinSum).setScale(2, RoundingMode.UP)}，" +
         s"亏${moneyFaultSum}，" +
-        s"最大本金${buyDateList.groupBy(e=>e).toList.sortBy(_._2.size).reverse.head._2.size }"
+        s"最大本金${buyDateList.groupBy(e=>e).toList.sortBy(_._2.size).reverse.head._2.size }，" +
+        s"平均本金${new BigDecimal(buyDateList.groupBy(e=>e).toList.map(e=>e._2.size).sum).divide(new BigDecimal(buyDateList.groupBy(e=>e).toList.size), 2, RoundingMode.UP).floatValue()}"
       lines += line
       println(line)
 
