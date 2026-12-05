@@ -14,6 +14,7 @@ import zuk.utils.SendMail
 
 import java.io.{File, FileOutputStream}
 import java.math.{BigDecimal, RoundingMode}
+import java.nio.charset.Charset
 import java.text.SimpleDateFormat
 import java.{math, util}
 import java.util.Date
@@ -257,7 +258,11 @@ object BackTest {
 
       Dataset_module_history_rtk_dir.storeProperties()
 
+      //邮件推送
       sendMail(clsName, lines.mkString("<br>\n"))
+
+      //保存为html
+      saveHtml(clsName, lines.mkString("<br>\n"))
 
       try {
         //todo jsonObjList重新写入文件
@@ -398,10 +403,39 @@ object BackTest {
     })
   }
 
+  private def saveHtml(clsName: String, htmlContent: String) = {
+    try {
+      val html =
+        s"""
+           |<!DOCTYPE html>
+           |<html lang="en">
+           |<head>
+           |    <meta charset="UTF-8">
+           |    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+           |    <title>${clsName}</title>
+           |</head>
+           |<body>
+           |"${htmlContent}"
+           |</body>
+           |</html>
+           |""".stripMargin
+      val htmlFile = new File(ParseCammandParam.param.engineInfo.MODEL_BACK_TEST_RESULT_dir + File.separator + s"${clsName}.html")
+      FileUtils.writeStringToFile(htmlFile, html, Charset.forName("UTF-8"))
+    }
+    catch {
+      case exception: Exception => exception.printStackTrace()
+    }
+  }
+
   private def sendMail(clsName: String, htmlContent: String) = {
-    val mailAddress = "513283439@qq.com"
-    val tradeDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date)
-    SendMail.sendSimpleEmail(mailAddress, mailAddress, s"【${clsName}】${tradeDate}【backtest】【${ParseCammandParam.param.wrate} 】", htmlContent)
+    try {
+      val mailAddress = "513283439@qq.com"
+      val tradeDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date)
+      SendMail.sendSimpleEmail(mailAddress, mailAddress, s"【${clsName}】${tradeDate}【backtest】【${ParseCammandParam.param.wrate} 】", htmlContent)
+    }
+    catch {
+      case exception: Exception => exception.printStackTrace()
+    }
   }
 
 }
