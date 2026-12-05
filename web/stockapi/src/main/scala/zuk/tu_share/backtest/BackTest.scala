@@ -420,6 +420,7 @@ object BackTest {
            |</html>
            |""".stripMargin
       val htmlFile = new File(ParseCammandParam.param.engineInfo.MODEL_BACK_TEST_RESULT_dir + File.separator + s"${clsName}.html")
+      println(s"保存${htmlFile.getAbsolutePath}")
       FileUtils.writeStringToFile(htmlFile, html, Charset.forName("UTF-8"))
     }
     catch {
