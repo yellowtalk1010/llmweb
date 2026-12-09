@@ -130,15 +130,9 @@ trait IModel {
     else {
       val head = days.head
       val highChange = new BigDecimal(head.high.toFloat - head.pre_close.toFloat).divide(new BigDecimal(head.pre_close.toFloat), 2, RoundingMode.UP).floatValue() * 100
+      val lowChange = new BigDecimal(head.low.toFloat - head.pre_close.toFloat).divide(new BigDecimal(head.pre_close.toFloat), 2, RoundingMode.UP).floatValue() * 100
       val closeChange = new BigDecimal(head.close.toFloat - head.pre_close.toFloat).divide(new BigDecimal(head.pre_close.toFloat), 2, RoundingMode.UP).floatValue() * 100
-      if(closeChange < 0){
-        val rate = new BigDecimal(highChange + Math.abs(closeChange)).divide(new BigDecimal(Math.abs(closeChange)), 2, RoundingMode.UP).floatValue()
-        s"${highChange}/${closeChange}=${rate}"
-      }
-      else {
-        val rate = new BigDecimal(highChange).divide(new BigDecimal(closeChange), 2, RoundingMode.UP).floatValue()
-        s"${highChange}/${closeChange}=${rate}"
-      }
+      s"${highChange}/${closeChange}/${lowChange}"
     }
 
 
