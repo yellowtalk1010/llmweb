@@ -94,6 +94,7 @@ class MA8_Model extends IModel {
         ){
           val tsStock = Dataset_all_stocks_csv_file.getTsStock(days.head.ts_code)
           stockDto = new StockDto(days.head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
+          stockDto.warningUpperShadow = super.upperShadow(days)
         }
       }
     }
@@ -110,7 +111,6 @@ class MA8_Model extends IModel {
     0.0
   }
 
-  override def warnUpperShadow: Boolean = {
-    false
-  }
+  override def warnUpperShadow: Float = this.stockDto.warningUpperShadow
+
 }

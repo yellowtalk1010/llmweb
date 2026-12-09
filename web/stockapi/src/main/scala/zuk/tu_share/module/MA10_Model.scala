@@ -63,6 +63,7 @@ class MA10_Model extends IModel {
       if(new BigDecimal(subDays.size).divide(new BigDecimal(takeDays.size), 2, RoundingMode.UP).floatValue() > 0.7){
         val tsStock = super.findTsStock(head.ts_code)
         this.stockDto = new StockDto(head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
+        stockDto.warningUpperShadow = super.upperShadow(days)
       }
 
     }
@@ -77,8 +78,6 @@ class MA10_Model extends IModel {
     0.0
   }
 
-  override def warnUpperShadow: Boolean = {
-    false
-  }
+  override def warnUpperShadow: Float = this.stockDto.warningUpperShadow
 
 }

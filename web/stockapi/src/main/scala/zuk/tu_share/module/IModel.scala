@@ -40,7 +40,7 @@ trait IModel {
   def backTestStep: Int = 3
 
   //上影线警告
-  def warnUpperShadow: Boolean
+  def warnUpperShadow: Float
 
   def filterPriceLimitUp(moduleDay: ModuleHistoryDailyData): Boolean = {
     if(moduleDay.priceLimit == null){
@@ -116,32 +116,51 @@ trait IModel {
   }
 
   /***
-   * 上引线比例
+   * 上引线比例，数字越大，风险越高
+   * 1. 空方大于多方
+   * 2. 一般大于2就相当于高点跌去一半以上
+   *
    * @param days
    * @return
    */
-  def upperShadow(days: List[ModuleHistoryDailyData]): Boolean = {
-    val list = new ListBuffer[ModuleHistoryDailyData]()
-    if(days.size==1){
-      list += days.head
+  def upperShadow(days: List[ModuleHistoryDailyData]): Float = {
+    if(days.size == 0){
+      0.0
     }
-    else if(days.size>=2) {
-      list ++= days.take(2)
-    }
-    val rates = list.map(e=>{
-      val closePrice = new BigDecimal(e.close)
-      val highPrice = new BigDecimal(e.high)
-      val lowPrice = new BigDecimal(e.low)
-      if(highPrice.subtract(lowPrice).compareTo(math.BigDecimal.ZERO)==0){
-        math.BigDecimal.ZERO
+    else {
+      val head = days.head
+      val highChange = new BigDecimal(head.high.toFloat - head.pre_close.toFloat).divide(new BigDecimal(head.pre_close.toFloat), 2, RoundingMode.UP).floatValue() * 100
+      val closeChange = new BigDecimal(head.close.toFloat - head.pre_close.toFloat).divide(new BigDecimal(head.pre_close.toFloat), 2, RoundingMode.UP).floatValue() * 100
+      if(closeChange < 0){
+        new BigDecimal(highChange + Math.abs(closeChange)).divide(new BigDecimal(Math.abs(closeChange)), 2, RoundingMode.UP).floatValue()
       }
       else {
-        val upperShadowRate = (highPrice.subtract(closePrice)).divide(highPrice.subtract(lowPrice), 4, RoundingMode.DOWN)
-        upperShadowRate
+        new BigDecimal(highChange).divide(new BigDecimal(closeChange), 2, RoundingMode.UP).floatValue()
       }
-    }).filter(e=>e.compareTo(new BigDecimal(0.35))>=0)
+    }
 
-    rates.size>0
+
+//    val list = new ListBuffer[ModuleHistoryDailyData]()
+//    if(days.size==1){
+//      list += days.head
+//    }
+//    else if(days.size>=2) {
+//      list ++= days.take(2)
+//    }
+//    val rates = list.map(e=>{
+//      val closePrice = new BigDecimal(e.close)
+//      val highPrice = new BigDecimal(e.high)
+//      val lowPrice = new BigDecimal(e.low)
+//      if(highPrice.subtract(lowPrice).compareTo(math.BigDecimal.ZERO)==0){
+//        math.BigDecimal.ZERO
+//      }
+//      else {
+//        val upperShadowRate = (highPrice.subtract(closePrice)).divide(highPrice.subtract(lowPrice), 4, RoundingMode.DOWN)
+//        upperShadowRate
+//      }
+//    }).filter(e=>e.compareTo(new BigDecimal(0.35))>=0)
+//
+//    rates.size>0
   }
 
   /***

@@ -12,7 +12,7 @@ class StockDto(@BeanProperty var tradedate: String,  //交易日期
               ) {
   @BeanProperty var totalMV: Float = 0.0 //总市值
   @BeanProperty var preChangeRate: Float = 0.0 //买入当天尾盘涨跌幅
-  @BeanProperty var warningUpperShadow: Boolean = false //上影线警告
+  @BeanProperty var warningUpperShadow: Float = 0.0 //上影线警告
   
 //  def this(tsStock: TsStock) = {
 //    this(tsStock, "", "", 0.0)

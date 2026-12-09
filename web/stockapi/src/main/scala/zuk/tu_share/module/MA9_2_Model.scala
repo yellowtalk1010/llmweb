@@ -46,6 +46,7 @@ class MA9_2_Model extends IModel {
         val tsStock = super.findTsStock(head.ts_code)
         if(tsStock!=null){
           stockDto = new StockDto(days.head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
+          stockDto.warningUpperShadow = super.upperShadow(days)
         }
       }
     }
@@ -60,9 +61,7 @@ class MA9_2_Model extends IModel {
     0.0
   }
 
-  override def warnUpperShadow: Boolean = {
-    false
-  }
+  override def warnUpperShadow: Float = this.stockDto.warningUpperShadow
 
   override def getSimilartyDto(): SimilartyDto = this.similartyDto
 }

@@ -153,7 +153,7 @@ class MA7_1_Model extends IModel {
 
   override def reference: Float = 0.0
 
-  override def warnUpperShadow: Boolean = false
+  override def warnUpperShadow: Float = this.stockDto.warningUpperShadow
 
   override def backTestStep: Int = 5
 }

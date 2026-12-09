@@ -40,6 +40,7 @@ class MA11_Model extends IModel {
       ) {
         reason = s"相比${list.head.trade_date}最低价涨幅50%以上"
         this.stockDto = new StockDto(head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
+        stockDto.warningUpperShadow = super.upperShadow(days)
       }
     }
   }
@@ -53,8 +54,6 @@ class MA11_Model extends IModel {
     0.0
   }
 
-  override def warnUpperShadow: Boolean = {
-    false
-  }
+  override def warnUpperShadow: Float = this.stockDto.warningUpperShadow
 
 }
