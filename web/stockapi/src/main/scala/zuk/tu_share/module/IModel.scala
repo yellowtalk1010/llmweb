@@ -86,6 +86,14 @@ trait IModel {
       case exception: Exception => "0/0跌9.0"
   }
 
+  /***
+   *
+   * 计算过去30个交易日中换手率超过3的比例，比例越高，代码股票交易越活跃。
+   * 不要选择活跃度很低的股票
+   *
+   * @param days
+   * @return
+   */
   def changeUpRate(days: List[ModuleHistoryDailyData]): Float = {
     try{
       //换手率超过5%的比例
@@ -93,15 +101,15 @@ trait IModel {
         return 0.0
       }
       val max = 30
-      var size = 0
-        if (days.size > max) {
-          size = days.take(max).filter(_.turnover_rate.toFloat >= 3.0).size
-          new BigDecimal(size).divide(new BigDecimal(max), 2, RoundingMode.UP).floatValue()
+      val subDays = if(days.size > max){
+        days.take(max)
       }
       else {
-        size = days.filter(_.change.toFloat >= 3.0).size
-        new BigDecimal(size).divide(new BigDecimal(days.size), 2, RoundingMode.UP).floatValue()
+        days
       }
+      val size = subDays.filter(_.turnover_rate.toFloat >= 3.0).size
+      val rate = new BigDecimal(size).divide(new BigDecimal(subDays.size), 2, RoundingMode.UP).floatValue()
+      rate
     }
     catch
       case exception: Exception => 0.0
