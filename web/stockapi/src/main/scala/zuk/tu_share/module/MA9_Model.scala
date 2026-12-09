@@ -68,7 +68,7 @@ class MA9_Model extends IModel {
     0.0
   }
 
-  override def warnUpperShadow: Float = this.stockDto.warningUpperShadow
+  override def warnUpperShadow: String = this.stockDto.warningUpperShadow
 
   override def getSimilartyDto(): SimilartyDto = this.similartyDto
 }

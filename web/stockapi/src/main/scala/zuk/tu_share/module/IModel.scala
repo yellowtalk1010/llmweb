@@ -40,7 +40,7 @@ trait IModel {
   def backTestStep: Int = 3
 
   //上影线警告
-  def warnUpperShadow: Float
+  def warnUpperShadow: String
 
   def filterPriceLimitUp(moduleDay: ModuleHistoryDailyData): Boolean = {
     if(moduleDay.priceLimit == null){
@@ -123,19 +123,21 @@ trait IModel {
    * @param days
    * @return
    */
-  def upperShadow(days: List[ModuleHistoryDailyData]): Float = {
+  def upperShadow(days: List[ModuleHistoryDailyData]): String = {
     if(days.size == 0){
-      0.0
+      ""
     }
     else {
       val head = days.head
       val highChange = new BigDecimal(head.high.toFloat - head.pre_close.toFloat).divide(new BigDecimal(head.pre_close.toFloat), 2, RoundingMode.UP).floatValue() * 100
       val closeChange = new BigDecimal(head.close.toFloat - head.pre_close.toFloat).divide(new BigDecimal(head.pre_close.toFloat), 2, RoundingMode.UP).floatValue() * 100
       if(closeChange < 0){
-        new BigDecimal(highChange + Math.abs(closeChange)).divide(new BigDecimal(Math.abs(closeChange)), 2, RoundingMode.UP).floatValue()
+        val rate = new BigDecimal(highChange + Math.abs(closeChange)).divide(new BigDecimal(Math.abs(closeChange)), 2, RoundingMode.UP).floatValue()
+        s"${highChange}/${closeChange}=${rate}"
       }
       else {
-        new BigDecimal(highChange).divide(new BigDecimal(closeChange), 2, RoundingMode.UP).floatValue()
+        val rate = new BigDecimal(highChange).divide(new BigDecimal(closeChange), 2, RoundingMode.UP).floatValue()
+        s"${highChange}/${closeChange}=${rate}"
       }
     }
 

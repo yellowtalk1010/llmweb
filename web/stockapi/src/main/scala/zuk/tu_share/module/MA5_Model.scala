@@ -57,5 +57,5 @@ class MA5_Model extends IModel {
 
   override def reference: Float = 0.0
 
-  override def warnUpperShadow: Float = this.stockDto.warningUpperShadow
+  override def warnUpperShadow: String = this.stockDto.warningUpperShadow
 }
