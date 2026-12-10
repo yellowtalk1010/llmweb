@@ -190,6 +190,8 @@ object BackTest {
           val name = s"<a href='${buy_tsStock.eastmoneyURL}'>${buy.name}</a>"
           val line = s"${stockType}, ${buy.ts_code}, ${name}, ${buy.trade_date}【买入】, 【未交易】"
           lines += line
+          jsonObj.put("step", "0") //间隔的交易日
+          jsonObj.put("winMoney", "0") //盈亏
           jsonObj.put("status", "") //未处理
         }
         else {
@@ -230,6 +232,8 @@ object BackTest {
             moneyFaultSum = moneyFaultSum + winMoney //跌超10个点卖出
             jsonObj.put("status", "失败")
           }
+          jsonObj.put("step", s"${step.get()}") //间隔的交易日
+          jsonObj.put("winMoney", s"${winMoney}") //盈亏
 
           val ok = if (sell != null) "" else "X"
 
