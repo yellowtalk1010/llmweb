@@ -90,6 +90,9 @@ object BackTest {
     BackTest.saveFullBacktestModuleResult(funllBacktestFinishModules.toList)
     
     this.analysis_winRate(fullBacktestModNameSet, map)
+
+
+    this.mockWinRate(fullBacktestModNameSet)
     
   }
 
@@ -99,6 +102,7 @@ object BackTest {
    * @param map
    */
   def incrementBacktest(map: mutable.HashMap[String, List[ModuleHistoryDailyData]]): Unit = {
+
 
     if(incrementBacktestModNameSet.size == 0){
       return
@@ -126,6 +130,8 @@ object BackTest {
     BackTest.saveIncrementBacktestModuleResult(incrementBacktestFinishModules.toList)
 
     this.analysis_winRate(incrementBacktestModNameSet, map)
+
+    this.mockWinRate(incrementBacktestModNameSet)
   }
 
   /**
@@ -140,19 +146,11 @@ object BackTest {
       val clsName = f.getName
       
       val iModel = PassFactory.engineModuleList().filter(_.getClass.getSimpleName.toUpperCase.equals(clsName.toUpperCase)).head
-
-      val lines = new ListBuffer[String]()
-      val victoryStockList = ListBuffer[ModuleHistoryDailyData]()
-      val count = new AtomicInteger(0)
       
       val jsonObjList = FileUtils.readLines(f, "UTF-8").asScala.map(l=> {
         val jsonObj = JSONObject.parseObject(l)
         jsonObj
       })
-
-      var moneyWinSum = 0.0 //总盈利
-      var moneyFaultSum = 0.0 //总亏损
-      val buyDateList = new ListBuffer[String]
 
       jsonObjList.foreach(jsonObj=> {
 
@@ -169,11 +167,10 @@ object BackTest {
           //todo 寻找买点
           val buy = dailyList.filter(_.trade_date.equals(tradedate)).head
 
-          buyDateList += buy.trade_date //记录购买日期
-
           val buy_tsStock = Dataset_all_stocks_csv_file.getTsStock(buy.ts_code)
           val buyFutureList = dailyList.filter(_.trade_date.toLong > buy.trade_date.toLong).sortBy(_.trade_date.toLong) //倒序，从小到大
           //todo 寻找回测的卖点列表
+          var sellTradeDate = "99999999"
           val sellList = if (buyFutureList.size >= iModel.backTestStep) {
             //如果未来长度大于模型设定的回测天数
             buyFutureList.take(iModel.backTestStep)
@@ -185,23 +182,17 @@ object BackTest {
 
           if (sellList.size == 0) {
             //todo 如果是当日推荐的股票，还不存在未来的卖点
-
-            val name = s"<a href='${buy_tsStock.eastmoneyURL}'>${buy.name}</a>"
-            val line = s"${stockType}, ${buy.ts_code}, ${name}, ${buy.trade_date}【买入】, 【未交易】"
-            lines += line
             jsonObj.put("step", "0") //间隔的交易日
-            jsonObj.put("sellTradeDate","99999999") //卖出交易日期
+            jsonObj.put("sellTradeDate", sellTradeDate) //卖出交易日期
             jsonObj.put("winMoney", "0") //盈亏
             jsonObj.put("status", "") //未处理
           }
           else {
 
-            count.incrementAndGet()
-
             var sell: ModuleHistoryDailyData = null
             var sellFirstWinChangeStr = "失败"
             val step = new AtomicInteger(1) //从买入到卖出间隔多少个交易日，今日买次日卖，至少一个交易日
-            var sellTradeDate = "99999999"
+
 
             sellList.foreach(e => {
               val winChange = new BigDecimal(e.high.toFloat - buy.close.toFloat).divide(new BigDecimal(buy.close), 4, RoundingMode.UP).multiply(new BigDecimal(100))
@@ -224,59 +215,21 @@ object BackTest {
             sellFirstWinChangeStr = sellFirstWinChangeStr + s", ${winMoney}"
 
             if (sell != null) {
-              moneyWinSum = moneyWinSum + winMoney
-              //记录成功的
-              victoryStockList += sell
               jsonObj.put("status", "成功")
             }
             else {
-              moneyFaultSum = moneyFaultSum + winMoney //跌超10个点卖出
               jsonObj.put("status", "失败")
             }
             jsonObj.put("step", s"${step.get()}") //间隔的交易日
             jsonObj.put("winMoney", s"${winMoney}") //盈亏
             jsonObj.put("sellTradeDate",s"${sellTradeDate}") //卖出交易日期
 
-            val ok = if (sell != null) "" else "X"
-
-            val name = s"<a href='${buy_tsStock.eastmoneyURL}'>${buy.name}</a>"
-            val line = s"${stockType}, ${buy.ts_code}, ${name}, ${buy.trade_date}, 【买入】, ${sellFirstWinChangeStr}, ${ok}"
-            lines += line
-
           }
         }
         else {
           println(s"${stockCode}, ${stockName}, ${tradedate}, 股票不存在")
         }
-
       })
-      
-      //计算胜率
-      val victoryRate = if (count.get() == 0) {
-        math.BigDecimal.ZERO
-      } else {
-        new BigDecimal(victoryStockList.size).divide(new BigDecimal(count.get()), 4, RoundingMode.UP)
-      }
-      //胜率保存到properties中
-      Dataset_module_history_rtk_dir.getProperties().put(clsName.toUpperCase, victoryRate.toString)
-      val line = s"${clsName}胜率：${victoryRate}，${iModel.desc()}，" +
-        s"攒${new BigDecimal(moneyWinSum).setScale(2, RoundingMode.UP)}，" +
-        s"亏${moneyFaultSum}，" +
-        s"最大本金${buyDateList.groupBy(e=>e).toList.sortBy(_._2.size).reverse.head._2.size }，" +
-        s"平均本金${new BigDecimal(buyDateList.groupBy(e=>e).toList.map(e=>e._2.size).sum)
-          .divide(new BigDecimal(buyDateList.groupBy(e=>e).toList.size), 2, RoundingMode.UP)
-          .floatValue()}，" +
-        s"${buyDateList.groupBy(e=>e).toList.size}个交易日"
-      lines += line
-      println(line)
-
-      Dataset_module_history_rtk_dir.storeProperties()
-
-      //邮件推送
-      sendMail(clsName, lines.mkString("<br>\n"))
-
-      //保存为html
-      saveHtml(clsName, lines.mkString("<br>\n"))
 
       try {
         //todo jsonObjList重新写入文件
@@ -292,6 +245,102 @@ object BackTest {
       
     })
     
+  }
+
+  /***
+   * 模拟攒钱
+   * @param backtestModNameSet
+   */
+  private def mockWinRate(backtestModNameSet: Set[String]): Unit = {
+
+    new File(ParseCammandParam.param.engineInfo.MODEL_BACK_TEST_RESULT_dir).listFiles().filter(f=>backtestModNameSet.contains(f.getName)).foreach(f=>{
+
+      val clsName = f.getName
+
+      val iModel = PassFactory.engineModuleList().filter(_.getClass.getSimpleName.toUpperCase.equals(clsName.toUpperCase)).head
+
+      val lines = new ListBuffer[String]()
+
+      val jsonObjList = FileUtils.readLines(f, "UTF-8").asScala.map(l => {
+        val jsonObj = JSONObject.parseObject(l)
+        jsonObj
+      })
+
+      var moneyWinSum = 0.0 //总盈利
+      var moneyFaultSum = 0.0 //总亏损
+      val buyDateList = new ListBuffer[String]
+      var sumCount = 0
+      var winCount = 0
+
+      jsonObjList.foreach(jsonObj=>{
+        val stockType = jsonObj.get("stockType").asInstanceOf[String]
+        val stockCode = jsonObj.get("stockCode").asInstanceOf[String]
+        val stockName = jsonObj.get("stockName").asInstanceOf[String]
+        val tradedate = jsonObj.get("tradedate").asInstanceOf[String] //买入日期
+        val step = jsonObj.get("step").asInstanceOf[String] //间隔日期
+        val winMoney = jsonObj.get("winMoney").asInstanceOf[String] //攒钱
+        val status = jsonObj.get("status").asInstanceOf[String]
+
+        buyDateList += tradedate
+
+        val tsStock = Dataset_all_stocks_csv_file.getTsStock(stockCode)
+        val name = s"<a href='${tsStock.eastmoneyURL}'>${stockName}</a>"
+
+
+        if(status.equals("失败")){
+          val line = s"${stockType}, ${stockCode}, ${name}, ${tradedate}【买入】, 【失败】 X"
+          lines += line
+          if(step.toInt >= 10
+            || true
+          ){
+            sumCount = sumCount + 1
+            moneyFaultSum = moneyFaultSum + winMoney.toFloat
+          }
+        }
+        else if (status.equals("成功")){
+          sumCount = sumCount + 1
+          winCount = winCount + 1
+          val line = s"${stockType}, ${stockCode}, ${name}, ${tradedate}【买入】, 【成功】"
+          lines += line
+          moneyWinSum = moneyWinSum + winMoney.toFloat
+        }
+        else if (StringUtils.isEmpty(status)) {
+          val line = s"${stockType}, ${stockCode}, ${name}, ${tradedate}【买入】, 【未交易】"
+          lines += line
+        }
+
+      })
+
+      val victoryRate = new BigDecimal(winCount).divide(new BigDecimal(sumCount), 2, RoundingMode.UP).floatValue()
+
+      val line = s"${clsName}胜率：${victoryRate}，${iModel.desc()}，" +
+        s"攒${new BigDecimal(moneyWinSum).setScale(2, RoundingMode.UP)}，" +
+        s"亏${moneyFaultSum}，" +
+        s"最大本金${buyDateList.groupBy(e => e).toList.sortBy(_._2.size).reverse.head._2.size}，" +
+        s"平均本金${
+          new BigDecimal(buyDateList.groupBy(e => e).toList.map(e => e._2.size).sum)
+            .divide(new BigDecimal(buyDateList.groupBy(e => e).toList.size), 2, RoundingMode.UP)
+            .floatValue()
+        }，" +
+        s"${buyDateList.groupBy(e => e).toList.size}个交易日，" +
+        s"${jsonObjList.size}条"
+
+      lines += line
+
+      println(line)
+
+
+      Dataset_module_history_rtk_dir.getProperties().put(clsName.toUpperCase, victoryRate.toString)
+      Dataset_module_history_rtk_dir.storeProperties()
+
+      //邮件推送
+      sendMail(clsName, lines.mkString("<br>\n"))
+
+      //保存为html
+      saveHtml(clsName, lines.mkString("<br>\n"))
+
+
+    })
   }
 
 
