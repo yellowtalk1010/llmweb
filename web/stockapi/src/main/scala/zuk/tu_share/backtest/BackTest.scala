@@ -179,7 +179,6 @@ object BackTest {
             buyFutureList
           }
 
-
           if (sellList.size == 0) {
             //todo 如果是当日推荐的股票，还不存在未来的卖点
             jsonObj.put("step", "0") //间隔的交易日
@@ -190,7 +189,6 @@ object BackTest {
           else {
 
             var sell: ModuleHistoryDailyData = null
-            var sellFirstWinChangeStr = "失败"
             val step = new AtomicInteger(1) //从买入到卖出间隔多少个交易日，今日买次日卖，至少一个交易日
 
             sellList.foreach(e => {
@@ -199,7 +197,6 @@ object BackTest {
                 && sell == null
               ) {
                 sell = e
-                sellFirstWinChangeStr = s"${sell.trade_date} 【${winChange}，卖出，${step.get()}个交易日】" //成功卖出
                 sellTradeDate = sell.trade_date
               }
 
@@ -210,8 +207,6 @@ object BackTest {
             })
 
             val winMoney = this.earnMoney(step.get(), buy, sell)
-
-            sellFirstWinChangeStr = sellFirstWinChangeStr + s", ${winMoney}"
 
             if (sell != null) {
               jsonObj.put("status", "成功")
