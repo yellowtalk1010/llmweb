@@ -184,10 +184,13 @@ object BackTest {
 
 
           if (sellList.size == 0) {
+            //todo 如果是当日推荐的股票，还不存在未来的卖点
+
             val name = s"<a href='${buy_tsStock.eastmoneyURL}'>${buy.name}</a>"
             val line = s"${stockType}, ${buy.ts_code}, ${name}, ${buy.trade_date}【买入】, 【未交易】"
             lines += line
             jsonObj.put("step", "0") //间隔的交易日
+            jsonObj.put("sellTradeDate","") //卖出交易日期
             jsonObj.put("winMoney", "0") //盈亏
             jsonObj.put("status", "") //未处理
           }
@@ -198,7 +201,7 @@ object BackTest {
             var sell: ModuleHistoryDailyData = null
             var sellFirstWinChangeStr = "失败"
             val step = new AtomicInteger(1) //从买入到卖出间隔多少个交易日，今日买次日卖，至少一个交易日
-
+            var sellTradeDate = ""
 
             sellList.foreach(e => {
               val winChange = new BigDecimal(e.high.toFloat - buy.close.toFloat).divide(new BigDecimal(buy.close), 4, RoundingMode.UP).multiply(new BigDecimal(100))
@@ -207,6 +210,7 @@ object BackTest {
               ) {
                 sell = e
                 sellFirstWinChangeStr = s"${sell.trade_date} 【${winChange}，卖出，${step.get()}个交易日】" //成功卖出
+                sellTradeDate = sell.trade_date
               }
 
               if (sell == null) {
@@ -231,6 +235,7 @@ object BackTest {
             }
             jsonObj.put("step", s"${step.get()}") //间隔的交易日
             jsonObj.put("winMoney", s"${winMoney}") //盈亏
+            jsonObj.put("sellTradeDate",s"${sellTradeDate}") //卖出交易日期
 
             val ok = if (sell != null) "" else "X"
 
