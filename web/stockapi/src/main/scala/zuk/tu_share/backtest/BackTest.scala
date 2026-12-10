@@ -420,7 +420,7 @@ object BackTest {
            |    <title>${clsName}</title>
            |</head>
            |<body>
-           |"${htmlContent}"
+           |${htmlContent}
            |</body>
            |</html>
            |""".stripMargin
