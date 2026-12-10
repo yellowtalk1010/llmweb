@@ -1,4 +1,4 @@
-package zuk.test;
+package zuk.stockapi;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
