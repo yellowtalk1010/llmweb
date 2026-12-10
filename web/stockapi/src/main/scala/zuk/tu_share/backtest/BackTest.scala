@@ -82,13 +82,13 @@ object BackTest {
         val fullBacktestModules = PassFactory.engineModuleList().filter(m => fullBacktestModNameSet.map(_.toUpperCase).contains(m.getClass.getSimpleName.toUpperCase))
         if(fullBacktestModules.size > 0){
           PassFactory.doModule_1(fullBacktestModules, stockDataList)
-          funllBacktestFinishModules ++= fullBacktestModules.filter(e => e.getStockDto() != null && e.getStockDto().tsStock != null)  
+          funllBacktestFinishModules ++= fullBacktestModules.filter(e => e.getStockDto() != null && e.getStockDto().tsStock != null)
         }
       }
     })
     //保存全量回测分析的结果集
     BackTest.saveFullBacktestModuleResult(funllBacktestFinishModules.toList)
-    
+
     this.analysis_winRate(fullBacktestModNameSet, map)
 
 
@@ -118,11 +118,11 @@ object BackTest {
       for (i <- 0 to LEN) {
         val stockDataList = tp2._2.slice(i, tp2._2.size) //股票数据集
         println(s"增量回测${stockCode}, ${stockName}, ${stockDataList.last.trade_date} 至 ${stockDataList.head.trade_date}, 共 ${stockDataList.size} 条, 进度= ${incrementCount.incrementAndGet()}/${map.size * (LEN + 1)}")
- 
+
         val incrementBacktestModules = PassFactory.engineModuleList().filter(m => incrementBacktestModNameSet.map(_.toUpperCase).contains(m.getClass.getSimpleName.toUpperCase))
         if(incrementBacktestModules.size > 0){
           PassFactory.doModule_1(incrementBacktestModules, stockDataList)
-          incrementBacktestFinishModules ++= incrementBacktestModules.filter(e => e.getStockDto() != null && e.getStockDto().tsStock != null)  
+          incrementBacktestFinishModules ++= incrementBacktestModules.filter(e => e.getStockDto() != null && e.getStockDto().tsStock != null)
         }
       }
     })
@@ -282,13 +282,18 @@ object BackTest {
 
 
         if(status.equals("失败")){
-          val line = s"${stockType}, ${stockCode}, ${name}, ${tradedate}【买入】, 【失败】 X"
-          lines += line
-          if(step.toInt >= 10
-            || true
+
+          if(step.toInt >= 9
+//            || true
           ){
             sumCount = sumCount + 1
             moneyFaultSum = moneyFaultSum + winMoney.toFloat
+            val line = s"${stockType}, ${stockCode}, ${name}, ${tradedate}【买入】, 【失败】 X"
+            lines += line
+          }
+          else {
+            val line = s"${stockType}, ${stockCode}, ${name}, ${tradedate}【买入】, 【未截止】"
+            lines += line
           }
         }
         else if (status.equals("成功")){
@@ -319,7 +324,7 @@ object BackTest {
         s"${buyDateList.groupBy(e => e).toList.size}个交易日，" +
         s"${jsonObjList.size}条"
 
-      lines += line
+      lines.prepend(line)
 
       println(line)
 
