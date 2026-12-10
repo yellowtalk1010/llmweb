@@ -190,7 +190,7 @@ object BackTest {
             val line = s"${stockType}, ${buy.ts_code}, ${name}, ${buy.trade_date}【买入】, 【未交易】"
             lines += line
             jsonObj.put("step", "0") //间隔的交易日
-            jsonObj.put("sellTradeDate","") //卖出交易日期
+            jsonObj.put("sellTradeDate","99999999") //卖出交易日期
             jsonObj.put("winMoney", "0") //盈亏
             jsonObj.put("status", "") //未处理
           }
@@ -201,7 +201,7 @@ object BackTest {
             var sell: ModuleHistoryDailyData = null
             var sellFirstWinChangeStr = "失败"
             val step = new AtomicInteger(1) //从买入到卖出间隔多少个交易日，今日买次日卖，至少一个交易日
-            var sellTradeDate = ""
+            var sellTradeDate = "99999999"
 
             sellList.foreach(e => {
               val winChange = new BigDecimal(e.high.toFloat - buy.close.toFloat).divide(new BigDecimal(buy.close), 4, RoundingMode.UP).multiply(new BigDecimal(100))
@@ -244,7 +244,9 @@ object BackTest {
             lines += line
 
           }
-
+        }
+        else {
+          println(s"${stockCode}, ${stockName}, ${tradedate}, 股票不存在")
         }
 
       })
