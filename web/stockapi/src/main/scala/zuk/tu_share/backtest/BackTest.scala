@@ -283,7 +283,7 @@ object BackTest {
 
         if(status.equals("失败")){
 
-          if(step.toInt >= 9
+          if(step.toInt >= iModel.backTestStep
 //            || true
           ){
             sumCount = sumCount + 1
