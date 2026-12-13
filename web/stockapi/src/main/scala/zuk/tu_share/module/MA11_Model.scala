@@ -36,7 +36,7 @@ class MA11_Model extends IModel {
       val upperPrice = tsStock.calcUpperLimit(tsStock.ts_code, head.pre_close.toFloat)
       val lowerPrice = tsStock.calcLowerLimit(tsStock.ts_code, head.pre_close.toFloat)
       if(list.size > 0 
-        && head.close.toFloat < upperPrice.floatValue() //未涨停
+//        && head.close.toFloat < upperPrice.floatValue() //未涨停
       ) {
         reason = s"相比${list.head.trade_date}最低价涨幅50%以上"
         this.stockDto = new StockDto(head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
@@ -47,7 +47,7 @@ class MA11_Model extends IModel {
 
 
   override def desc(): String = {
-    "7天涨幅50%以上"
+    "7天涨幅40%以上"
   }
 
   override def reference: Float = {
