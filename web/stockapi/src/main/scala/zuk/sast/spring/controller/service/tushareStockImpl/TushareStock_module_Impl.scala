@@ -14,6 +14,9 @@ import zuk.tu_share.pass.PassFactory
 import zuk.tu_share.utils.{Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
 
 import java.io.File
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util
 import java.util.concurrent.ConcurrentHashMap
 import scala.beans.BeanProperty
@@ -117,17 +120,18 @@ class TushareStock_module_Impl extends ITushareStockService {
       }
 
 
+      //计算前推60天的具体日期
+      val historyDay = LocalDate.now().minusDays(60)
+      val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+      val historyStr = historyDay.format(formatter)
+
+
       //计算历史出现的次数
-      val subList = ls.filter(_.stockCode.equals(dto.stockCode))
-
-      val lastestList = if(subList.size > 30){
-        subList.take(30)
-      }
-      else {
-        subList
-      }
-
-      val totalList = lastestList.filter(_.tradedate.toLong < modTBResDto.tradedate.toLong).sortBy(e => e.tradedate).reverse
+      val totalList = ls.filter(_.stockCode.equals(dto.stockCode))
+        .filter(e=>e.tradedate.toLong >= historyStr.toLong
+          && e.tradedate.toLong < modTBResDto.tradedate.toLong)
+        .sortBy(e => e.tradedate)
+        .reverse
       val totalSize = totalList.size
       if (totalSize > 0) {
         dto.name = s"${dto.name}【历史总出现${totalSize}次最近${totalList.head.tradedate}】"

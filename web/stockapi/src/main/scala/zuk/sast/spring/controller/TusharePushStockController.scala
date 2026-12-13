@@ -21,6 +21,8 @@ import zuk.tu_share.utils.*
 import java.io.File
 import java.nio.charset.Charset
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util
 import java.util.Date
 import java.util.concurrent.Executors
@@ -330,7 +332,10 @@ class TusharePushStockController {
     })
 
     //TODO 计算历史上出现的次数
-
+    //计算前推60天的具体日期
+    val historyDay = LocalDate.now().minusDays(60)
+    val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+    val historyStr = historyDay.format(formatter)
     pushStocks.flatMap(e=>e._2 ++ e._3).foreach(e=>{
 
       val tsStock = new TsStock(e.ts_code)
@@ -338,15 +343,8 @@ class TusharePushStockController {
       e.name = s"${e.name}【${boardName}】" //添加股票所在板块，深圳主板，上海主板，创业，科创，北交等。
 
       val historyTimes = TushareStock_module_Impl.modelTestbackResultMap.asScala.map(tp2 => {
-        val list = tp2._2.filter(_.stockCode.equals(e.ts_code))
-        val ls = if(list.size > 30){
-          list.take(30)
-        }
-        else {
-          list
-        }
-        val times = ls.filter(_.tradedate.toLong < e.tradeDate.toLong).size
-
+        val ls = tp2._2.filter(_.stockCode.equals(e.ts_code)).filter(_.tradedate.toLong > historyStr.toLong)
+        val times = ls.size
         if(times==0){
           ""
         }
