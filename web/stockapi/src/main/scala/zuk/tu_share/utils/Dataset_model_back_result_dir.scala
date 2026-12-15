@@ -34,6 +34,8 @@ object Dataset_model_back_result_dir {
 
   private val modelBackResultMap = new ConcurrentHashMap[String, List[ModelBackResultDto]]()
 
+  def getModelBackResultMap = modelBackResultMap
+
   private def init(): Unit = {
     val modelClsNameSet: Set[String] = Array(classOf[MA11_Model].getSimpleName).toSet.map(_.toUpperCase)
 
