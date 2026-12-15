@@ -310,7 +310,7 @@ object BackTest {
 
       })
 
-      val victoryRate = new BigDecimal(winCount).divide(new BigDecimal(sumCount), 2, RoundingMode.UP).floatValue()
+      val victoryRate = new BigDecimal(winCount).divide(new BigDecimal(sumCount), 4, RoundingMode.UP).floatValue()
 
       val line = s"${clsName}胜率：${victoryRate}，${iModel.desc()}，" +
         s"攒${new BigDecimal(moneyWinSum).setScale(2, RoundingMode.UP)}，" +
