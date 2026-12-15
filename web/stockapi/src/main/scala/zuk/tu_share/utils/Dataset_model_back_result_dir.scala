@@ -14,6 +14,9 @@ import scala.beans.BeanProperty
 import scala.collection.mutable.ListBuffer
 import scala.jdk.CollectionConverters.*
 
+/***
+ * 模型回测数据
+ */
 class ModelBackResultDto {
   @BeanProperty var sellTradeDate: String = ""  //卖出日期
   @BeanProperty var status: String = ""         //回测状态
