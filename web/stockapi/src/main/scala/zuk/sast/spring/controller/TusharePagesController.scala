@@ -37,7 +37,8 @@ class TusharePagesController {
     list += PageDto("4", "大盘云图", "https://www.dapanyuntu.com/")
     list += PageDto("5", "tushare", "https://tushare.pro/document/2")
     
-    list += PageDto("111", "龙虎榜", "TopInst")
+    list += PageDto("110", "龙虎榜", "TopInst")
+    list += PageDto("111", "风险代码", "RiskStocks")
     list += PageDto("112", "我的关注", "AllStocks")
     list += PageDto("113", "股票推荐", "PushTushareStock")
 

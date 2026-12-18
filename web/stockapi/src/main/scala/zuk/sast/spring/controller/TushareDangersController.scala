@@ -1,10 +1,11 @@
 package zuk.sast.spring.controller
 
+import org.apache.commons.lang3.StringUtils
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
-import org.springframework.web.bind.annotation.{GetMapping, PostMapping, RequestMapping, RestController}
-import zuk.tu_share.utils.{DangersStockDto, Dataset_dangers_stock_dir}
+import org.springframework.web.bind.annotation.{GetMapping, PostMapping, RequestBody, RequestMapping, RestController}
+import zuk.tu_share.utils.{DangersStockDto, Dataset_all_stocks_csv_file, Dataset_dangers_stock_dir}
 
 import java.util
 import scala.beans.BeanProperty
@@ -35,16 +36,16 @@ class TushareDangersController {
   }
 
   @PostMapping(value = Array("update"))
-  def update(stockCode: String, dangersDesc: String): util.Map[String, Object] = {
+  def update(@RequestBody dangersStockDto: DangersStockDto): util.Map[String, Object] = {
+
+    if(StringUtils.isNotBlank(dangersStockDto.stockCode) && StringUtils.isNotBlank(dangersStockDto.dangersDesc)){
+      Dataset_dangers_stock_dir.update(dangersStockDto.stockCode.trim, dangersStockDto.dangersDesc)
+    }
+
     val result = new util.HashMap[String, Object]()
+    result.put("code", "success")
     result
   }
 
-
-  @GetMapping(value = Array("delete"))
-  def delete(stockCode: String): util.Map[String, Object] = {
-    val result = new util.HashMap[String, Object]()
-    result
-  }
 
 }
