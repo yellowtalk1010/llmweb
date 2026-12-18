@@ -66,7 +66,7 @@ object Dataset_dangers_stock_dir {
    * @param desc
    */
   def update(stockCode: String, desc: String): Unit = synchronized {
-    if(dangersStockDtoList.filter(_.stockCode.equals(stockCode)).size==0){
+    if(dangersStockDtoList.filter(_.stockCode.equals(stockCode)).size > 0){
       dangersStockDtoList.filter(_.stockCode.equals(stockCode)).foreach(dto=>{
         dto.stockName = Dataset_all_stocks_csv_file.getTsStock(dto.stockCode).name
         dto.dangersDesc = desc
