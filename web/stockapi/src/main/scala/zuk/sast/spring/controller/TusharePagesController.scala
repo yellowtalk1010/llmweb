@@ -10,8 +10,8 @@ import scala.beans.BeanProperty
 import scala.collection.mutable.ListBuffer
 import scala.jdk.CollectionConverters.*
 
-private case class PageDto(@BeanProperty id: String, 
-                           @BeanProperty title: String, 
+private case class PageDto(@BeanProperty id: String,
+                           @BeanProperty title: String,
                            @BeanProperty url: String
                           )
 
