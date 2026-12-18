@@ -4,18 +4,14 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import org.springframework.web.bind.annotation.{GetMapping, PostMapping, RequestMapping, RestController}
+import zuk.tu_share.utils.DangersStockDto
 
 import java.util
 import scala.beans.BeanProperty
 import scala.collection.mutable.ListBuffer
 import scala.jdk.CollectionConverters.*
 
-private case class DangersStockDto(
-                            @BeanProperty stockCode: String,     //股票代码
-                            @BeanProperty stockName: String,     //股票名称
-                            @BeanProperty dangersDesc: String,   //股票高危描述
-                            @BeanProperty createtime: String      //创建时间
-                          )
+
 
 /***
  * 获取收藏的页面

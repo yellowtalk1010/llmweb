@@ -87,5 +87,6 @@ class DatasetInfo(data_path: String) {
   val hm_detail_dir: String                     = data_path + "/hm/hm_detail/"                         //龙游资交易每日明细
   val top_inst_dir: String                      = data_path + "/hm/top_inst/"                          //龙虎榜机构交易单
   val moneyflow_dc_dir: String                  = data_path + "/moneyflow/data/moneyflow_dc/"          //资金流向路径
+  val dangers_stock_file: String                = data_path + "/dangers/dangersStock.json"              //高风险代码路径文件
 
 }
