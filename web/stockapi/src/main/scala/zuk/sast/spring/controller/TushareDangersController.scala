@@ -4,7 +4,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import org.springframework.web.bind.annotation.{GetMapping, PostMapping, RequestMapping, RestController}
-import zuk.tu_share.utils.DangersStockDto
+import zuk.tu_share.utils.{DangersStockDto, Dataset_dangers_stock_dir}
 
 import java.util
 import scala.beans.BeanProperty
@@ -26,10 +26,10 @@ class TushareDangersController {
   @GetMapping(value = Array("list"))
   def getList(): util.Map[String, Object] = {
     
-    val list = ListBuffer[DangersStockDto]()
+    val list = Dataset_dangers_stock_dir.dangersStockDtoList.asJava
 
     val result = new util.HashMap[String, Object]()
-    result.put("data", list.asJava)
+    result.put("data", list)
     result.put("code", "success")
     result
   }
