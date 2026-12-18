@@ -17,6 +17,7 @@ import AllStocks from "./pages/stock/AllStocks";
 import TopInst from "./pages/stock/TopInst";
 import PushTushareStock from "./pages/stock/PushTushareStock";
 import Similarity from "./pages/stock/Similarity";
+import RiskStocks from "./pages/stock/RiskStocks";
 
 function App() {
 
@@ -44,6 +45,7 @@ function App() {
           <Route path="/pages/TopInst" element={<TopInst/>} />
           <Route path="/pages/PushTushareStock" element={<PushTushareStock/>} />
           <Route path="/pages/Similarity" element= {<Similarity/>}/>
+          <Route path="/pages/RiskStocks" element= {<RiskStocks/>}/>
 
         </Routes>
       </BrowserRouter>
