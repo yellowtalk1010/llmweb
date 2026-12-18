@@ -11,9 +11,10 @@ import zuk.sast.spring.controller.component.TushareConceptComponent
 import zuk.tu_share.ParseCammandParam
 import zuk.tu_share.dto.TsStock
 import zuk.tu_share.pass.PassFactory
-import zuk.tu_share.utils.{Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
+import zuk.tu_share.utils.{Dataset_module_history_rtk_dir, Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
 
 import java.io.File
+import java.math.{BigDecimal, RoundingMode}
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -64,7 +65,6 @@ object TushareStock_module_Impl {
   }
 }
 
-
 @Service
 class TushareStock_module_Impl extends ITushareStockService {
 
@@ -77,7 +77,7 @@ class TushareStock_module_Impl extends ITushareStockService {
 
   override def getStocks(dto: QuerTushareStockDto): util.List[TushareStockControllerDTO] = {
     val ls = PassFactory.engineModuleList().map(_.getClass.getSimpleName.toUpperCase).filter(e => {
-      e.equals(dto.status)
+      e.equals(dto.status) //模型clsName
     })
     if (ls.size > 0) {
       this.getMa7(ls.head, dto.desc, dto.selectedDateStart, dto.selectedDateEnd)
@@ -87,15 +87,15 @@ class TushareStock_module_Impl extends ITushareStockService {
     }
   }
 
-  private def getMa7(maStr: String, desc: String, selectedDateStart: String, selectedDateEnd: String): java.util.List[TushareStockControllerDTO] = {
-    log.info(s"getMa7, maStr:${maStr}, desc:${desc}, selectedDateStart:${selectedDateStart}, selectedDateEnd:${selectedDateEnd}")
+  private def getMa7(modelClsName: String, desc: String, selectedDateStart: String, selectedDateEnd: String): java.util.List[TushareStockControllerDTO] = {
+    log.info(s"getMa7, modelClsName:${modelClsName}, desc:${desc}, selectedDateStart:${selectedDateStart}, selectedDateEnd:${selectedDateEnd}")
     //购买的股票
     val buySet = getAllBuy()
     //关注的股票
     val attentionSet = getAllAttention()
 
     //仅取前1000条记录
-    val ls = TushareStock_module_Impl.modelTestbackResultMap.get(maStr.toUpperCase).filter(dto=>{
+    val ls = TushareStock_module_Impl.modelTestbackResultMap.get(modelClsName.toUpperCase).filter(dto=>{
       StringUtils.isEmpty(desc) || dto.stockCode.contains(desc) || dto.stockName.contains(desc) 
     })
     val list = if (ls.size > 1000) {
@@ -124,9 +124,7 @@ class TushareStock_module_Impl extends ITushareStockService {
       val historyDay = LocalDate.now().minusDays(60)
       val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
       val historyStr = historyDay.format(formatter)
-
-
-      //计算历史出现的次数
+      //todo 计算历史出现的次数
       val totalList = ls.filter(_.stockCode.equals(dto.stockCode))
         .filter(e=>e.tradedate.toLong >= historyStr.toLong
           && e.tradedate.toLong < modTBResDto.tradedate.toLong)
@@ -136,6 +134,9 @@ class TushareStock_module_Impl extends ITushareStockService {
       if (totalSize > 0) {
         dto.name = s"${dto.name}【历史总出现${totalSize}次最近${totalList.head.tradedate}】"
       }
+
+      //todo 计算在当时情况下的活跃度
+      dto.name = dto.name + super.calStockActive(modTBResDto.stockCode, modTBResDto.tradedate)
 
       //
       dto.tradedate = modTBResDto.tradedate

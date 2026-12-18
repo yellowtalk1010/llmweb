@@ -7,7 +7,7 @@ import zuk.sast.spring.controller.TushareStockControllerDTO
 import zuk.sast.spring.controller.component.{TushareConceptComponent, TushareInitMA4ModelMA5ModelComponent}
 import zuk.sast.spring.controller.service.tushareStockImpl.TushareStock_My_Impl
 import zuk.tu_share.dto.TsStock
-import zuk.tu_share.utils.{Dataset_all_stocks_csv_file, Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
+import zuk.tu_share.utils.{Dataset_all_stocks_csv_file, Dataset_module_history_rtk_dir, Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
 
 import java.util
 import scala.jdk.CollectionConverters.*
@@ -62,7 +62,9 @@ class TushareStock_My_Impl extends ITushareStockService {
         if(StringUtils.isNotBlank(str)){
           dto.name = s"${dto.name}【${str}】"
         }
-     
+
+        //当前股票活跃度
+        dto.name = dto.name + super.calStockActive(dto.stockCode)
 
         //龙虎榜
         dto.topInstitutions = Dataset_top_Inst_dir.existTopInst(dto.stockCode)
@@ -85,7 +87,5 @@ class TushareStock_My_Impl extends ITushareStockService {
     tsStockList
 
   }
-
-
 
 }
