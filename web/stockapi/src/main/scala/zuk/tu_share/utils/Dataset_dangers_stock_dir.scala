@@ -28,6 +28,9 @@ object Dataset_dangers_stock_dir {
   val dangersStockDtoList = new ListBuffer[DangersStockDto]()
   init()
 
+  /***
+   * 初始化高风险代码
+   */
   private def init(): Unit = synchronized {
     val file = new File(ParseCammandParam.param.datasetInfo.dangers_stock_file)
     if(!file.exists()){
@@ -56,6 +59,12 @@ object Dataset_dangers_stock_dir {
     simpleDateFormat.format(new Date())
   }
 
+  /***
+   * 修改/新增高风险代码
+   *
+   * @param stockCode
+   * @param desc
+   */
   def update(stockCode: String, desc: String): Unit = synchronized {
     if(dangersStockDtoList.filter(_.stockCode.equals(stockCode)).size==0){
       dangersStockDtoList.filter(_.stockCode.equals(stockCode)).foreach(dto=>{
