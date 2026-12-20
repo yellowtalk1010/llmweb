@@ -342,17 +342,16 @@ class TusharePushStockController {
       val boardName = tsStock.getBoardName(e.ts_code)
       e.name = s"${e.name}【${boardName}】" //添加股票所在板块，深圳主板，上海主板，创业，科创，北交等。
 
-      val historyTimes = TushareStock_module_Impl.modelTestbackResultMap.asScala.map(tp2 => {
+      TushareStock_module_Impl.modelTestbackResultMap.asScala.map(tp2 => {
         val ls = tp2._2.filter(_.stockCode.equals(e.ts_code)).filter(_.tradedate.toLong > historyStr.toLong)
         val times = ls.size
         if(times==0){
           ""
         }
         else {
-          s"${tp2._1}(${times}次)"
+          s"${tp2._1}(${times}次，最近${ls.head.tradedate})"
         }
-      }).filter(StringUtils.isNotBlank(_)).mkString(";").replaceAll("_MODEL", "")
-      e.name = s"${e.name}【${historyTimes}】"
+      }).filter(StringUtils.isNotBlank(_)).map(_.replaceAll("_MODEL", "")).foreach(e.descList.add(_))
     })
 
 

@@ -309,13 +309,15 @@ function AllStocks() {
                           {item.name}
                         </a>
                         <br />
-                          {item.descList && item.descList.length > 0 && (
+                          {item.descList?.length > 0 && (
                             <>
-                              {item.descList.map((desc, index) => (
-                                <li>
-                                  {desc}
-                                </li>
-                              ))}
+                              <ul className="list-disc list-inside text-gray-600 text-sm space-y-1">
+                                {item.descList.map((desc, index) => (
+                                  <li key={index} className="break-words">
+                                    {desc}
+                                  </li>
+                                ))}
+                              </ul>
                               <br />
                             </>
                           )}
