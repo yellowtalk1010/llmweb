@@ -426,7 +426,7 @@ function StockTable({ list, refresh }) {
                       冰点：{item.coolSectors}
                     </span>
                   </td>
-                  <td className="p-3 max-w-[200px] break-words">
+                  <td className="p-3 max-w-[200px] break-words" style={{ minWidth: "230px" }}>
                     {item.ts_code}
                     <br />
                     <br />
