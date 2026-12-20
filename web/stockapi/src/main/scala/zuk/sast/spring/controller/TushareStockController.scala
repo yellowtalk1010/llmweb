@@ -49,6 +49,11 @@ class TushareStockControllerDTO extends StockEntity {
   
   //相似度
   @BeanProperty var similarity: String = ""
+
+  /***
+   *
+   */
+  @BeanProperty var descList: java.util.List[String] = new util.ArrayList[String]()
 }
 
 /***

@@ -1,6 +1,7 @@
 package zuk.sast.spring.controller
 
 import java.io.File
+import java.util
 import scala.beans.BeanProperty
 
 case class StockResultJson(){
@@ -41,6 +42,11 @@ case class StockResultJson(){
   
   @BeanProperty var hotSectors: String = "" //热点板块
   @BeanProperty var coolSectors: String = "" //冰点板块
+
+  /***
+   *
+   */
+  @BeanProperty var descList: java.util.List[String] = new util.ArrayList[String]()
 
 }
 
