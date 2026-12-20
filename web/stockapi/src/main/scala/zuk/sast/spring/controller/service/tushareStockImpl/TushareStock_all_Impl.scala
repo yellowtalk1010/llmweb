@@ -34,6 +34,7 @@ class Tushare_All_Impl extends ITushareStockService {
 
       //当前股票活跃度
       dto.name = dto.name + super.calStockActive(dto.stockCode)
+      dto.descList.add(super.calStockActive(dto.stockCode))
 
       dto.concept = this.tushareConceptComponent.getStockConceptInfo(dto.stockCode)
       dto.eastmoneyURL = e.eastmoneyURL

@@ -60,11 +60,11 @@ class TushareStock_My_Impl extends ITushareStockService {
           }
         }).filter(StringUtils.isNotBlank(_)).mkString(";").replaceAll("_MODEL", "")
         if(StringUtils.isNotBlank(str)){
-          dto.name = s"${dto.name}【${str}】"
+          dto.descList.add(s"${str}")
         }
 
         //当前股票活跃度
-        dto.name = dto.name + super.calStockActive(dto.stockCode)
+        dto.descList.add(super.calStockActive(dto.stockCode))
 
         //龙虎榜
         dto.topInstitutions = Dataset_top_Inst_dir.existTopInst(dto.stockCode)

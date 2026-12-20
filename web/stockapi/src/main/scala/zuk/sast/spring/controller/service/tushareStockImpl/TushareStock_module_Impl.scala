@@ -117,6 +117,7 @@ class TushareStock_module_Impl extends ITushareStockService {
 
       if(StringUtils.isNotBlank(modTBResDto.status)) {
         dto.name = s"${dto.name}【回测${modTBResDto.status}】"
+        dto.descList.add(s"【回测${modTBResDto.status}】") //添加回测状态
       }
 
 
@@ -133,10 +134,12 @@ class TushareStock_module_Impl extends ITushareStockService {
       val totalSize = totalList.size
       if (totalSize > 0) {
         dto.name = s"${dto.name}【历史总出现${totalSize}次最近${totalList.head.tradedate}】"
+        dto.descList.add(s"【历史总出现${totalSize}次最近${totalList.head.tradedate}】")
       }
 
       //todo 计算在当时情况下的活跃度
       dto.name = dto.name + super.calStockActive(modTBResDto.stockCode, modTBResDto.tradedate)
+      dto.descList.add(super.calStockActive(modTBResDto.stockCode, modTBResDto.tradedate))
 
       //
       dto.tradedate = modTBResDto.tradedate

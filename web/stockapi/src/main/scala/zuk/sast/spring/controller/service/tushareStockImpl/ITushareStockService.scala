@@ -62,7 +62,7 @@ trait ITushareStockService {
     import java.math.*
     val size = calActiveLs.filter(_.turnover_rate.toFloat >= 3.0).size
     val rate = new BigDecimal(size).divide(new BigDecimal(calActiveLs.size), 2, RoundingMode.UP).floatValue()
-    s"【活跃度：${rate}】"
+    s"活跃度：${rate}"
   }
 
 
