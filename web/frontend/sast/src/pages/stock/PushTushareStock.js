@@ -343,7 +343,6 @@ function StockTable({ list, refresh }) {
             <th className="p-2 text-left border border-gray-200">关注</th>
             <th className="p-2 text-left border border-gray-200">备注</th>
             <th className="p-2 text-left border border-gray-200">代码/名称</th>
-            <th className="p-2 text-left border border-gray-200">龙虎榜</th>
             <th className="p-2 text-left border border-gray-200">相似率</th>
             <th className="p-2 text-left border border-gray-200">活跃率</th>
             <th className="p-2 text-left border border-gray-200">风险</th>
@@ -451,11 +450,11 @@ function StockTable({ list, refresh }) {
                             </>
                           ))}
                         </ul>
-                        <br />
                       </>
                     )}
-                  </td>
-                  <td>
+
+                    <br />
+                    {/* 龙虎榜信息 */}
                     <a
                       href={`/pages/TopInst?ts_code=${item.ts_code}`}
                       target="_blank"

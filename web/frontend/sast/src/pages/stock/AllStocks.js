@@ -206,7 +206,6 @@ function AllStocks() {
               <th className="p-3 text-left border border-gray-200">关注</th>
               <th className="p-3 text-left border border-gray-200">代码/名称</th>
               <th className="p-3 text-left border border-gray-200">备注</th>
-              <th className="p-3 text-left border border-gray-200">龙虎榜</th>
               <th className="p-3 text-left border border-gray-200">概念</th>
             </tr>
           </thead>
@@ -296,7 +295,7 @@ function AllStocks() {
                         )}
                       </td>
 
-                      <td className="p-3 max-w-[200px] break-words">
+                      <td className="p-3 max-w-[200px] break-words" style={{ minWidth: "250px" }}>
                         {item.stockCode}
                         <br />
                         <br />
@@ -313,14 +312,23 @@ function AllStocks() {
                             <>
                               <ul className="list-disc list-inside text-gray-600 text-sm space-y-1">
                                 {item.descList.map((desc, index) => (
-                                  <li key={index} className="break-words">
+                                  <span key={index} className="break-words">
                                     {desc}
-                                  </li>
+                                  </span>
                                 ))}
                               </ul>
-                              <br />
                             </>
                           )}
+                        <br />
+                        {/* 龙虎榜信息 */}
+                        <a
+                          href={`/pages/TopInst?ts_code=${item.stockCode}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 underline"
+                        >
+                          {item.topInstitutions}
+                        </a>  
                       </td>
 
                       <td>
@@ -333,17 +341,6 @@ function AllStocks() {
                           className="text-blue-600 underline"
                         >
                           <span>【相似度计算】</span>
-                        </a>
-                      </td>
-
-                      <td>
-                        <a
-                          href={`/pages/TopInst?ts_code=${item.stockCode}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-600 underline"
-                        >
-                          {item.topInstitutions}
                         </a>
                       </td>
 
