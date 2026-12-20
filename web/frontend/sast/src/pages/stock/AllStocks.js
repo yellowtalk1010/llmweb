@@ -312,9 +312,11 @@ function AllStocks() {
                             <>
                               <ul className="list-disc list-inside text-gray-600 text-sm space-y-1">
                                 {item.descList.map((desc, index) => (
-                                  <span key={index} className="break-words">
-                                    {desc}
-                                  </span>
+                                  <div>
+                                    <span key={index} className="break-words">
+                                      {desc}
+                                    </span>
+                                  </div>
                                 ))}
                               </ul>
                             </>

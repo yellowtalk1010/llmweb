@@ -442,12 +442,11 @@ function StockTable({ list, refresh }) {
                       <>
                         <ul className="list-disc list-inside text-gray-600 text-sm space-y-1">
                           {item.descList.map((desc, index) => (
-                            <>
+                            <div>
                               <span key={index} className="break-words">
                                 {desc}
                               </span>
-                              <br/>
-                            </>
+                            </div>
                           ))}
                         </ul>
                       </>
