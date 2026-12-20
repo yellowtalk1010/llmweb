@@ -308,6 +308,17 @@ function AllStocks() {
                         >
                           {item.name}
                         </a>
+                        <br />
+                          {item.descList && item.descList.length > 0 && (
+                            <>
+                              {item.descList.map((desc, index) => (
+                                <li>
+                                  {desc}
+                                </li>
+                              ))}
+                              <br />
+                            </>
+                          )}
                       </td>
 
                       <td>
