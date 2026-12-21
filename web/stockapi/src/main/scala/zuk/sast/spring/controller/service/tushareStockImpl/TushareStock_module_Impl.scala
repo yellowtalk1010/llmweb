@@ -116,7 +116,6 @@ class TushareStock_module_Impl extends ITushareStockService {
       dto.name = s"${dto.name}【${boardName}】" //所属主板、创业板、科创、北交
 
       if(StringUtils.isNotBlank(modTBResDto.status)) {
-        dto.name = s"${dto.name}【回测${modTBResDto.status}】"
         dto.descList.add(s"【回测${modTBResDto.status}】") //添加回测状态
       }
 
@@ -133,7 +132,6 @@ class TushareStock_module_Impl extends ITushareStockService {
         .reverse
       val totalSize = totalList.size
       if (totalSize > 0) {
-        dto.name = s"${dto.name}【历史总出现${totalSize}次最近${totalList.head.tradedate}】"
         dto.descList.add(s"【历史总出现${totalSize}次最近${totalList.head.tradedate}】")
       }
 
