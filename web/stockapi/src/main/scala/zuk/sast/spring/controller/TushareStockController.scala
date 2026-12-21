@@ -117,6 +117,7 @@ class TushareStockController {
     }
 
     list.forEach(dto=>{
+      //分析股票是否存在退市的风险
       val dangersDesc = Dataset_dangers_stock_dir.getDangersDesc(dto.stockCode)
       if(StringUtils.isNotBlank(dangersDesc)){
         dto.name = s"${dto.name}【${dangersDesc}】"
