@@ -117,7 +117,10 @@ class TushareStockController {
     }
 
     list.forEach(dto=>{
-      dto.name = s"${dto.name}【${Dataset_dangers_stock_dir.getDangersDesc(dto.stockCode)}】"
+      val dangersDesc = Dataset_dangers_stock_dir.getDangersDesc(dto.stockCode)
+      if(StringUtils.isNotBlank(dangersDesc)){
+        dto.name = s"${dto.name}【${dangersDesc}】"
+      }
     })
 
     val map = new util.HashMap[String, Object]()
