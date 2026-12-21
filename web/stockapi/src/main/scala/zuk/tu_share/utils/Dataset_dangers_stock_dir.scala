@@ -88,6 +88,7 @@ object Dataset_dangers_stock_dir {
     }).asJava
     FileUtils.writeLines(new File(ParseCammandParam.param.datasetInfo.dangers_stock_file), lines)
     println("保存高风险代码文件")
+    init()
   }
 
   def getDangersDesc(stockCode: String): String = {
