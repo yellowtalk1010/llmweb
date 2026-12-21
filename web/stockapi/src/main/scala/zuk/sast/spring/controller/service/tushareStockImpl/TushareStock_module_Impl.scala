@@ -136,7 +136,6 @@ class TushareStock_module_Impl extends ITushareStockService {
       }
 
       //todo 计算在当时情况下的活跃度
-      dto.name = dto.name + super.calStockActive(modTBResDto.stockCode, modTBResDto.tradedate)
       dto.descList.add(super.calStockActive(modTBResDto.stockCode, modTBResDto.tradedate))
 
       //
