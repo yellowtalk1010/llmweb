@@ -116,6 +116,10 @@ class TushareStockController {
         this.tushareStockServiceList.asScala.filter(_.getType().equals(TushareStock_module_Impl.module)).head.getStocks(dto)
     }
 
+    list.forEach(dto=>{
+      dto.name = s"${dto.name}【${Dataset_dangers_stock_dir.getDangersDesc(dto.stockCode)}】"
+    })
+
     val map = new util.HashMap[String, Object]()
     map.put("code", "success")
     map.put("data", list)

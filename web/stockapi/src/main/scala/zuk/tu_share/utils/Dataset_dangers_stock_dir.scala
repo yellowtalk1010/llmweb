@@ -90,4 +90,14 @@ object Dataset_dangers_stock_dir {
     println("保存高风险代码文件")
   }
 
+  def getDangersDesc(stockCode: String): String = {
+    val size = dangersStockDtoList.filter(_.stockCode.equals(stockCode)).size
+    if(size > 0){
+      "退市高风险"
+    }
+    else {
+      ""
+    }
+  }
+
 }
