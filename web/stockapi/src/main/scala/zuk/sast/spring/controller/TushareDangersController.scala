@@ -11,7 +11,7 @@ import scala.beans.BeanProperty
 import scala.jdk.CollectionConverters.*
 
 class TushareDangersControllerDto extends DangersStockDto {
-  @BeanProperty var eastMoneyURL: String = "" //东方财富URL
+  @BeanProperty var eastmoneyURL: String = "" //东方财富URL
 }
 
 
@@ -36,7 +36,7 @@ class TushareDangersController {
       tushareDangersControllerDto.dangersDesc = dto.dangersDesc
 
       val tsStock = Dataset_all_stocks_csv_file.getTsStock(dto.stockCode)
-      tushareDangersControllerDto.eastMoneyURL = tsStock.eastmoneyURL
+      tushareDangersControllerDto.eastmoneyURL = tsStock.eastmoneyURL
       tushareDangersControllerDto.stockName = tsStock.name
 
       tushareDangersControllerDto
