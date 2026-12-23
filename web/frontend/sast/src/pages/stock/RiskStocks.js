@@ -216,10 +216,6 @@ function RiskStocks() {
                   </th>
 
                   <th className="p-4 text-left whitespace-nowrap">
-                    股票代码
-                  </th>
-
-                  <th className="p-4 text-left whitespace-nowrap">
                     股票名称
                   </th>
 
@@ -266,10 +262,12 @@ function RiskStocks() {
                       </td>
 
                       <td className="p-4 font-mono font-bold text-blue-700">
-                        {item.stockCode}
                       </td>
 
                       <td className="p-4 font-medium text-gray-800">
+                        
+                        {item.stockCode}
+                        <br />
                         {item.stockName || "-"}
                       </td>
 
