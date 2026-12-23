@@ -2,16 +2,17 @@ package zuk.sast.spring.controller
 
 import org.apache.commons.lang3.StringUtils
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
-import org.springframework.web.bind.annotation.{GetMapping, PostMapping, RequestBody, RequestMapping, RestController}
+import org.springframework.web.bind.annotation.*
 import zuk.tu_share.utils.{DangersStockDto, Dataset_all_stocks_csv_file, Dataset_dangers_stock_dir}
 
 import java.util
 import scala.beans.BeanProperty
-import scala.collection.mutable.ListBuffer
 import scala.jdk.CollectionConverters.*
 
+class TushareDangersControllerDto extends DangersStockDto {
+  @BeanProperty var eastMoneyURL: String = "" //东方财富URL
+}
 
 
 /***
@@ -27,7 +28,19 @@ class TushareDangersController {
   @GetMapping(value = Array("list"))
   def getList(): util.Map[String, Object] = {
     
-    val list = Dataset_dangers_stock_dir.dangersStockDtoList.asJava
+    val list = Dataset_dangers_stock_dir.dangersStockDtoList.map(dto=>{
+
+      val tushareDangersControllerDto = new TushareDangersControllerDto
+      tushareDangersControllerDto.stockCode = dto.stockCode
+      tushareDangersControllerDto.createtime = dto.createtime
+      tushareDangersControllerDto.dangersDesc = dto.dangersDesc
+
+      val tsStock = Dataset_all_stocks_csv_file.getTsStock(dto.stockCode)
+      tushareDangersControllerDto.eastMoneyURL = tsStock.eastmoneyURL
+      tushareDangersControllerDto.stockName = tsStock.name
+
+      tushareDangersControllerDto
+    }).asJava
 
     val result = new util.HashMap[String, Object]()
     result.put("data", list)
