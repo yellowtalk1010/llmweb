@@ -261,14 +261,20 @@ function RiskStocks() {
                         {index + 1}
                       </td>
 
-                      <td className="p-4 font-mono font-bold text-blue-700">
-                      </td>
-
                       <td className="p-4 font-medium text-gray-800">
                         
                         {item.stockCode}
-                        <br />
-                        {item.stockName || "-"}
+                        <br/>
+                        <br/>
+                        <a
+                          href={item.eastmoneyURL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 underline"
+                        >
+                          {item.stockName || "-"}
+                        </a>
+
                       </td>
 
                       <td className="p-4 text-gray-600 whitespace-pre-wrap">
