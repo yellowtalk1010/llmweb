@@ -1,11 +1,10 @@
 package zuk.tu_share.module
 
-import zuk.similar.{SimilartyDto, SimilartyUtil}
+import zuk.similar.SimilartyDto
 import zuk.tu_share.dto.{ModuleHistoryDailyData, TsStock}
 import zuk.tu_share.utils.{Dataset_all_stocks_csv_file, Dataset_module_history_rtk_dir}
 
 import java.math
-import scala.collection.mutable.ListBuffer
 import java.math.{BigDecimal, RoundingMode}
 
 trait IModel {
