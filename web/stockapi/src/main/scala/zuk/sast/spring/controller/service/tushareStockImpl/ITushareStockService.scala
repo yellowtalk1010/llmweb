@@ -50,8 +50,8 @@ trait ITushareStockService {
     else {
       Dataset_module_history_rtk_dir.getDataForSelect(stockCode)
     }
-    val calActiveLs = if (calActiveList.size > 30) {
-      calActiveList.take(30)
+    val calActiveLs = if (calActiveList.size > 15) {
+      calActiveList.take(15)
     }
     else {
       calActiveList

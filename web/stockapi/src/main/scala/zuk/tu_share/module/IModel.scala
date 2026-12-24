@@ -100,7 +100,7 @@ trait IModel {
       if(days.size==0){
         return 0.0
       }
-      val max = 30
+      val max = 15
       val subDays = if(days.size > max){
         days.take(max)
       }
