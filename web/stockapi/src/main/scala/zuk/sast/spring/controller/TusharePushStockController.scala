@@ -71,50 +71,8 @@ class TusharePushStockController {
       log.error(s"tushare推荐结果存储路径：${stockResultJsonPath}。错误")
       System.exit(1)
     }
-
-//    autoRefreshEasymoney()
-
-
   }
 
-  /***
-   * 自动刷新东方财富网址
-   */
-  private def autoRefreshEasymoney(): Unit = {
-
-    Executor_Service.execute(()=>{
-
-      val browser = Playwright.create.chromium.connectOverCDP("http://127.0.0.1:9222")
-      log.info(s"启动自动刷新东方财富网页:${browser.contexts().size()}")
-      while (true){
-        try {
-          browser.contexts().asScala.foreach(context=>{
-            val pages = context.pages().asScala
-            pages.filter(p => !p.isClosed && p.url().contains("eastmoney.com")).foreach(p=>{
-
-              val url = p.url()
-              val title = p.title()
-              log.info(s"刷新东方财富网址名称[${title}]，url: ${url}")
-              p.reload()
-//              p.evaluate("location.reload()")
-//              p.waitForLoadState(com.microsoft.playwright.options.LoadState.DOMCONTENTLOADED)
-//              p.keyboard().press("F5")
-//              p.reload(new ReloadOptions().setTimeout(5000))
-              log.info(s"完成刷新东方财富网址名称[${title}]，url: ${url}")
-              Thread.sleep(30 * 1000)
-            })
-          })
-//          Thread.sleep(10 * 1000)
-        }
-        catch {
-          case exception: Exception =>
-            exception.printStackTrace()
-            log.error(exception.getMessage)
-          case _=>
-        }
-      }
-    })
-  }
 
 
   /***
