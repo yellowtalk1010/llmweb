@@ -370,10 +370,13 @@ class TusharePushStockController {
           }).toList.sortBy(_._2).reverse
         )
 
-        stockResultJson.coolSectors = coolFenciResDto.fenciList.map(e => {
+        val sum1 = coolFenciResDto.fenciList.map(e=>{
           val rate = new BigDecimal(e._2).divide(new BigDecimal(coolConcepts.size), 3, RoundingMode.UP).floatValue()
-          s"${e._1}【${e._2}/${coolConcepts.size}=${rate}】"
-        }).mkString("; ")
+          rate.floatValue()
+        }).sum
+        stockResultJson.coolSectors = coolFenciResDto.fenciList.map(e => {
+          s"${e._1}【${e._2}/${coolConcepts.size}】"
+        }).mkString("; ") + s"${sum1}"
 
 
         //todo 记录最新推荐的股票的分析结果
@@ -392,10 +395,13 @@ class TusharePushStockController {
           }).toList.sortBy(_._2).reverse
         )
 
+        val sum2 = hotFenciResDto.fenciList.map(e => {
+          val rate = new BigDecimal(e._2).divide(new BigDecimal(coolConcepts.size), 3, RoundingMode.UP).floatValue()
+          rate.floatValue()
+        }).sum
         stockResultJson.hotSectors = hotFenciResDto.fenciList.map(e => {
-          val rate = new BigDecimal(e._2).divide(new BigDecimal(hotConcepts.size), 3, RoundingMode.UP).floatValue()
-          s"${e._1}【${e._2}/${hotConcepts.size}=${rate}】"
-        }).mkString("; ")
+          s"${e._1}【${e._2}/${hotConcepts.size}】"
+        }).mkString("; ") + s"${sum1}"
 
 
         //todo 记录最新推荐的股票的分析结果
