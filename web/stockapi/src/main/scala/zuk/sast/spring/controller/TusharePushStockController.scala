@@ -396,7 +396,7 @@ class TusharePushStockController {
         )
 
         val sum2 = hotFenciResDto.fenciList.map(e => {
-          val rate = new BigDecimal(e._2).divide(new BigDecimal(coolConcepts.size), 3, RoundingMode.UP).floatValue()
+          val rate = new BigDecimal(e._2).divide(new BigDecimal(hotConcepts.size), 3, RoundingMode.UP).floatValue()
           rate.floatValue()
         }).sum
         stockResultJson.hotSectors = hotFenciResDto.fenciList.map(e => {
