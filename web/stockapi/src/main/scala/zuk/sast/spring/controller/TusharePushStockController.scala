@@ -401,7 +401,7 @@ class TusharePushStockController {
         }).sum
         stockResultJson.hotSectors = hotFenciResDto.fenciList.map(e => {
           s"${e._1}【${e._2}/${hotConcepts.size}】"
-        }).mkString("; ") + s"${sum1}"
+        }).mkString("; ") + s"${sum2}"
 
 
         //todo 记录最新推荐的股票的分析结果
