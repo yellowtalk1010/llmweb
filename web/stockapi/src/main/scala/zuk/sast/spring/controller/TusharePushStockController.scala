@@ -453,25 +453,28 @@ class TusharePushStockController {
       response.put("data", Array(emptyMap).toList.asJava)
     }
     else {
-      val LEN = 8
-      val hotFenciTypeList = fenciResDtoList.groupBy(_.tsCode).map(_._2.head).toList.sortBy(_.fenciList.size).reverse
-      val hotFenciNumList = fenciResDtoList.groupBy(_.tsCode).map(_._2.head).toList.sortBy(_.fenciList.map(_._2).sum).reverse
-      val str1 = (if(hotFenciTypeList.size>LEN){
-        hotFenciTypeList.take(LEN)
-      }
-      else {
-        hotFenciTypeList
-      }).map(e=>s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
+//      val LEN = 8
+//      val hotFenciTypeList = fenciResDtoList.groupBy(_.tsCode).map(_._2.head).toList.sortBy(_.fenciList.size).reverse
+//      val hotFenciNumList = fenciResDtoList.groupBy(_.tsCode).map(_._2.head).toList.sortBy(_.fenciList.map(_._2).sum).reverse
+//      val str1 = (if(hotFenciTypeList.size>LEN){
+//        hotFenciTypeList.take(LEN)
+//      }
+//      else {
+//        hotFenciTypeList
+//      }).map(e=>s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
+//
+//      val str2 = (if(hotFenciNumList.size>LEN){
+//        hotFenciNumList.take(LEN)
+//      }
+//      else {
+//        hotFenciNumList
+//      }).map(e=>s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
 
-      val str2 = (if(hotFenciNumList.size>LEN){
-        hotFenciNumList.take(LEN)
-      }
-      else {
-        hotFenciNumList
-      }).map(e=>s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
+      val str1 = hotFenCiList.map(e=>s"${e._1}/${e._2}").mkString("; ")
+      val str2 = coolFenCiList.map(e=>s"${e._1}/${e._2}").mkString("; ")
       
       response.put("data", maplist)
-      response.put("hotStock", Array(s"类型:${str1}", s"数量:${str2}").toList.asJava)
+      response.put("hotStock", Array(s"热点（${hotFenCiList.size}）:${str1}", s"冰点（${coolFenCiList.size}）:${str2}").toList.asJava)
     }
 
     response
