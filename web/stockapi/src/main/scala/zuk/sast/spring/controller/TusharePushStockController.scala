@@ -170,7 +170,6 @@ class TusharePushStockController {
   @GetMapping(value = Array("list"))
   def list(tradedate: String, modType: String, group: Boolean): util.Map[String, Object] = {
 
-    val fenciResDtoList = ListBuffer[FenciResDto]()
 
     val response = new util.HashMap[String, Object]()
     response.put("code", s"success")
@@ -327,6 +326,23 @@ class TusharePushStockController {
         }
       }).filter(StringUtils.isNotBlank(_)).map(_.replaceAll("_MODEL", "")).foreach(stockResultJson.descList.add(_))
 
+      //todo 计算龙虎榜信息
+      stockResultJson.topInstitutions = Dataset_top_Inst_dir.existTopInst(stockResultJson.ts_code, trade_date)
+
+      //
+      if (allAttentionCodes.contains(stockResultJson.ts_code)) {
+        stockResultJson.attention = "已关注"
+      }
+      if (allBuyCodes.contains(stockResultJson.ts_code)) {
+        stockResultJson.buy = "已购买"
+      }
+    })
+
+
+    //TODO 处理热点问题
+    val fenciResDtoList = ListBuffer[FenciResDto]()
+    pushStocks.flatMap(e=>e._2 ++ e._3).foreach(stockResultJson=>{
+
       //todo 对推荐的股票所在板块和概念进行分词
       val fenciSet = FenCi_Util.createFenCi(List(stockResultJson.concept))._1.map(_._1).toSet
 
@@ -359,19 +375,7 @@ class TusharePushStockController {
       stockResultJson.coolSectors = coolFenciResDto.fenciList.map(e => {
         s"${e._1}【${e._2}/${coolConcepts.size}】"
       }).mkString("; ")
-
-      //todo 计算龙虎榜信息
-      stockResultJson.topInstitutions = Dataset_top_Inst_dir.existTopInst(stockResultJson.ts_code, trade_date)
-
-      //
-      if (allAttentionCodes.contains(stockResultJson.ts_code)) {
-        stockResultJson.attention = "已关注"
-      }
-      if (allBuyCodes.contains(stockResultJson.ts_code)) {
-        stockResultJson.buy = "已购买"
-      }
     })
-
 
     
     val maplist = pushStocks.map(tp3=>{
