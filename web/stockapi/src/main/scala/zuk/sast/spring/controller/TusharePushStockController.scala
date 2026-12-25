@@ -378,6 +378,7 @@ class TusharePushStockController {
 
       tp3._2.zipWithIndex.foreach(tp2=>{
         if(group){
+          //todo 判断是否需要计算相似度
           tp2._1.similarity = SimilartyUtil.getTsCode(tp2._1.ts_code, trade_date).desc //相似度计算
           println(s"${tp2._1.modClsName}=================相似度计算完成: ${tp2._2 + 1}/ ${tp3._2.size}")
         }
@@ -387,13 +388,14 @@ class TusharePushStockController {
       val fenciTp2 = FenCi_Util.createFenCi(tp3._2.map(_.concept).toList)
       val fenci = fenciTp2._2
 
-        val head = (tp3._2 ++ tp3._3).head
-        val map = new util.HashMap[String, Object]()
-        map.put("time", s"${head.file.getName}---【${new SimpleDateFormat("HH:mm:ss").format(new Date())}】---${fenci}")
-        map.put("module", s"【${head.modWinRate}】${head.modDesc}【${head.modClsName}】")
-        map.put("heads", tp3._2.asJava)
-        map.put("histories", tp3._3.asJava)
-        map
+      val head = (tp3._2 ++ tp3._3).head
+      val map = new util.HashMap[String, Object]()
+      map.put("time", s"${head.file.getName}---【${new SimpleDateFormat("HH:mm:ss").format(new Date())}】---${fenci}")
+      map.put("module", s"【${head.modWinRate}】${head.modDesc}【${head.modClsName}】")
+      map.put("heads", tp3._2.asJava)
+      map.put("histories", tp3._3.asJava)
+      map
+
     }).asJava
 
 
