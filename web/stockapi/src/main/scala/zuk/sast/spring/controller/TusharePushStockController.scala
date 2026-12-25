@@ -338,57 +338,101 @@ class TusharePushStockController {
       }
     })
 
-
-    //TODO 处理热点问题
-    val fenciResDtoList = ListBuffer[FenciResDto]()
-    pushStocks.flatMap(e=>e._2 ++ e._3).foreach(stockResultJson=>{
-
-      //todo 对推荐的股票所在板块和概念进行分词
-      val fenciSet = FenCi_Util.createFenCi(List(stockResultJson.concept))._1.map(_._1).toSet
-
-      //todo 分词后去匹配热点板块
-      val hotFenciResDto = FenciResDto(
-        stockResultJson.modClsName,
-        stockResultJson.ts_code,
-        Dataset_all_stocks_csv_file.getTsStock(stockResultJson.ts_code).name,
-        fenciSet.flatMap(w => {
-          hotFenCiList.filter(hw => hw._1.equals(w))
-        }).toList.sortBy(_._2).reverse
-      )
-
-      stockResultJson.hotSectors = hotFenciResDto.fenciList.map(e => {
-        s"${e._1}【${e._2}/${hotConcepts.size}】"
-      }).mkString("; ")
-
-      fenciResDtoList += hotFenciResDto
-
-      //todo 匹配冰点板块
-      val coolFenciResDto = FenciResDto(
-        stockResultJson.modClsName,
-        stockResultJson.ts_code,
-        stockResultJson.name,
-        fenciSet.flatMap(w => {
-          coolFenCiList.filter(hw => hw._1.equals(w))
-        }).toList.sortBy(_._2).reverse
-      )
-
-      stockResultJson.coolSectors = coolFenciResDto.fenciList.map(e => {
-        s"${e._1}【${e._2}/${coolConcepts.size}】"
-      }).mkString("; ")
-    })
-
-    
-    val maplist = pushStocks.map(tp3=>{
-
-      tp3._2.zipWithIndex.foreach(tp2=>{
-        if(group){
-          //todo 判断是否需要计算相似度
+    if(group){
+      //TODO 计算推荐数据的相似度
+      pushStocks.foreach(tp3=>{
+        //仅对推荐的最新股票做相似度计算
+        tp3._2.zipWithIndex.foreach(tp2 => {
           tp2._1.similarity = SimilartyUtil.getTsCode(tp2._1.ts_code, trade_date).desc //相似度计算
           println(s"${tp2._1.modClsName}=================相似度计算完成: ${tp2._2 + 1}/ ${tp3._2.size}")
+        })
+      })
+    }
+
+
+    //TODO 按模型推荐处理热点问题
+    val fenciResDtoList = ListBuffer[FenciResDto]()
+    pushStocks.foreach(tp3=>{
+
+      (tp3._2 ++ tp3._3).foreach(stockResultJson=>{
+        //todo 对推荐的股票所在板块和概念进行分词
+        val fenciSet = FenCi_Util.createFenCi(List(stockResultJson.concept))._1.map(_._1).toSet
+
+        //todo 匹配冰点板块
+        val coolFenciResDto = FenciResDto(
+          stockResultJson.modClsName,
+          stockResultJson.ts_code,
+          stockResultJson.name,
+          fenciSet.flatMap(w => {
+            coolFenCiList.filter(hw => hw._1.equals(w))
+          }).toList.sortBy(_._2).reverse
+        )
+
+        stockResultJson.coolSectors = coolFenciResDto.fenciList.map(e => {
+          s"${e._1}【${e._2}/${coolConcepts.size}】"
+        }).mkString("; ")
+
+        //todo 分词后去匹配热点板块
+        val hotFenciResDto = FenciResDto(
+          stockResultJson.modClsName,
+          stockResultJson.ts_code,
+          Dataset_all_stocks_csv_file.getTsStock(stockResultJson.ts_code).name,
+          fenciSet.flatMap(w => {
+            hotFenCiList.filter(hw => hw._1.equals(w))
+          }).toList.sortBy(_._2).reverse
+        )
+
+        stockResultJson.hotSectors = hotFenciResDto.fenciList.map(e => {
+          s"${e._1}【${e._2}/${hotConcepts.size}】"
+        }).mkString("; ")
+
+
+        //todo 记录最新推荐的股票的分析结果
+        if (tp3._2.map(_.ts_code).contains(stockResultJson.ts_code)) {
+          //判断是否在最新推荐的股票序列里面，如果是，则保存起来
+          fenciResDtoList += hotFenciResDto
         }
+
       })
 
-      //对推荐股票的板块，概念进行分词
+    })
+
+    pushStocks.foreach(tp3=>{
+      val modName = tp3._1
+
+      val LEN = 8
+      val hotFenciTypeList = fenciResDtoList.filter(_.modCls.equals(modName)).sortBy(_.fenciList.size).reverse //股票的板块和概念，分词后，出现在热点题材（涨停）中分词的类型
+      val hotFenciNumList = fenciResDtoList.filter(_.modCls.equals(modName)).sortBy(_.fenciList.map(_._2).sum).reverse //分词类型的数量
+
+      val str1 = (if (hotFenciTypeList.size > LEN) {
+        hotFenciTypeList.take(LEN)
+      }
+      else {
+        hotFenciTypeList
+      }).map(e => s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
+
+      val str2 = (if (hotFenciNumList.size > LEN) {
+        hotFenciNumList.take(LEN)
+      }
+      else {
+        hotFenciNumList
+      }).map(e => s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
+
+      tp3._2.filter(e=>str1.contains(e.ts_code)).foreach(e=>{
+        e.name = e.name + s"【命中热点类型】"
+      })
+
+      tp3._2.filter(e => str2.contains(e.ts_code)).foreach(e => {
+        e.name = e.name + s"【命中热点数量】"
+      })
+
+    })
+
+
+    //处理整个模型推荐的股票分词信息
+    val maplist = pushStocks.map(tp3=>{
+
+      //对推荐股票的板块和概念进行分词
       val fenciTp2 = FenCi_Util.createFenCi(tp3._2.map(_.concept).toList)
       val fenci = fenciTp2._2
 
