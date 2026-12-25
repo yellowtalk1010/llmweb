@@ -229,7 +229,7 @@ class TusharePushStockController {
     val jsonfiles = file.listFiles().filter(_.getName.endsWith(".json"))
 
     val todayModelAdviseJsonFiles = jsonfiles.filter(_.getName.startsWith(trade_date)).sortBy(_.getName).reverse
-    log.info(s"输出今日模型推荐的全部结果json文件：${todayModelAdviseJsonFiles.map(_.getName).mkString("; ")}")
+    log.info(s"输出今日模型推荐的最新结果json文件：${todayModelAdviseJsonFiles.map(_.getName).head}")
 
     //TODO 从推荐结果文件中读取结果对象
     val stockResultJsonList = todayModelAdviseJsonFiles.map(file=>{
@@ -255,12 +255,12 @@ class TusharePushStockController {
       }).sortBy(_.modWinRate).reverse
     })
 
-    //
+    //根据模型胜率排序，key是模型，value模型胜率
     val modWinRateClsNames = stockResultJsonList.flatMap(e=>e)
       .groupBy(_.modClsName)
       .filter(e=>modSet.map(_.toUpperCase).contains(e._1.toUpperCase))
       .map(e=>(e._1, e._2.toList.head)).toList
-      .sortBy(_._2.modWinRate).reverse //根据胜率排序
+      .sortBy(_._2.modWinRate).reverse //根据胜率排序，由高至低
       .map(e=>(e._1, e._2.modWinRate))
 
     log.info(s"模型胜率从高至低排序：${modWinRateClsNames.map(e=>{s"${e._1},${e._2}"}).mkString("; ")}")
