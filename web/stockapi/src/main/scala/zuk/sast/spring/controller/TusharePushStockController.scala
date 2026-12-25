@@ -296,6 +296,7 @@ class TusharePushStockController {
     val historyStr = historyDay.format(formatter)
     pushStocks.flatMap(e=>e._2 ++ e._3).foreach(e=>{
 
+      //添加股票所在板块信息
       val tsStock = new TsStock(e.ts_code)
       val boardName = tsStock.getBoardName(e.ts_code)
       e.name = s"${e.name}【${boardName}】" //添加股票所在板块，深圳主板，上海主板，创业，科创，北交等。
