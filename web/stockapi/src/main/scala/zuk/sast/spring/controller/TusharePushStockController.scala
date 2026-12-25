@@ -291,7 +291,7 @@ class TusharePushStockController {
 
     //TODO 计算历史上出现的次数
     //计算前推60天的具体日期
-    val historyDay = LocalDate.now().minusDays(60)
+    val historyDay = LocalDate.now().minusDays(30)
     val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
     val historyStr = historyDay.format(formatter)
     pushStocks.flatMap(e=>e._2 ++ e._3).foreach(e=>{
