@@ -298,22 +298,26 @@ class TusharePushStockController {
     val historyDay = LocalDate.now().minusDays(30)
     val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
     val historyStr = historyDay.format(formatter)
-    pushStocks.flatMap(e=>e._2 ++ e._3).foreach(e=>{
 
-      //添加股票所在板块信息
-      val tsStock = new TsStock(e.ts_code)
-      val boardName = tsStock.getBoardName(e.ts_code)
-      e.name = s"${e.name}【${boardName}】" //添加股票所在板块，深圳主板，上海主板，创业，科创，北交等。
+    val allAttentionCodes = getAllAttention() //全部关注的股票
+    val allBuyCodes = getAllBuy() //全部购买的股票
 
-      //高风险的退市风险
-      val dangersDesc = Dataset_dangers_stock_dir.getDangersDesc(e.ts_code)
+    pushStocks.flatMap(e=>e._2 ++ e._3).foreach(stockResultJson=>{
+
+      //todo 添加股票所在板块信息
+      val tsStock = new TsStock(stockResultJson.ts_code)
+      val boardName = tsStock.getBoardName(stockResultJson.ts_code)
+      stockResultJson.name = s"${stockResultJson.name}【${boardName}】" //添加股票所在板块，深圳主板，上海主板，创业，科创，北交等。
+
+      //todo 关联高风险的退市风险
+      val dangersDesc = Dataset_dangers_stock_dir.getDangersDesc(stockResultJson.ts_code)
       if(StringUtils.isNotBlank(dangersDesc)){
-        e.name = s"${e.name}【${dangersDesc}】"
+        stockResultJson.name = s"${stockResultJson.name}【${dangersDesc}】"
       }
 
-      //在历史结论中出现的次数
+      //todo 在历史结论中出现的次数
       TushareStock_module_Impl.modelTestbackResultMap.asScala.map(tp2 => {
-        val ls = tp2._2.filter(_.stockCode.equals(e.ts_code)).filter(_.tradedate.toLong > historyStr.toLong)
+        val ls = tp2._2.filter(_.stockCode.equals(stockResultJson.ts_code)).filter(_.tradedate.toLong > historyStr.toLong)
         val times = ls.size
         if(times==0){
           ""
@@ -321,67 +325,67 @@ class TusharePushStockController {
         else {
           s"${tp2._1}(${times}次，最近${ls.head.tradedate})"
         }
-      }).filter(StringUtils.isNotBlank(_)).map(_.replaceAll("_MODEL", "")).foreach(e.descList.add(_))
+      }).filter(StringUtils.isNotBlank(_)).map(_.replaceAll("_MODEL", "")).foreach(stockResultJson.descList.add(_))
+
+      //todo 对推荐的股票所在板块和概念进行分词
+      val fenciSet = FenCi_Util.createFenCi(List(stockResultJson.concept))._1.map(_._1).toSet
+
+      //todo 分词后去匹配热点板块
+      val hotFenciResDto = FenciResDto(
+        stockResultJson.modClsName,
+        stockResultJson.ts_code,
+        Dataset_all_stocks_csv_file.getTsStock(stockResultJson.ts_code).name,
+        fenciSet.flatMap(w => {
+          hotFenCiList.filter(hw => hw._1.equals(w))
+        }).toList.sortBy(_._2).reverse
+      )
+
+      stockResultJson.hotSectors = hotFenciResDto.fenciList.map(e => {
+        s"${e._1}【${e._2}/${hotConcepts.size}】"
+      }).mkString("; ")
+
+      fenciResDtoList += hotFenciResDto
+
+      //todo 匹配冰点板块
+      val coolFenciResDto = FenciResDto(
+        stockResultJson.modClsName,
+        stockResultJson.ts_code,
+        stockResultJson.name,
+        fenciSet.flatMap(w => {
+          coolFenCiList.filter(hw => hw._1.equals(w))
+        }).toList.sortBy(_._2).reverse
+      )
+
+      stockResultJson.coolSectors = coolFenciResDto.fenciList.map(e => {
+        s"${e._1}【${e._2}/${coolConcepts.size}】"
+      }).mkString("; ")
+
+      //todo 计算龙虎榜信息
+      stockResultJson.topInstitutions = Dataset_top_Inst_dir.existTopInst(stockResultJson.ts_code, trade_date)
+
+      //
+      if (allAttentionCodes.contains(stockResultJson.ts_code)) {
+        stockResultJson.attention = "已关注"
+      }
+      if (allBuyCodes.contains(stockResultJson.ts_code)) {
+        stockResultJson.buy = "已购买"
+      }
     })
 
 
-    val allAttentionCodes = getAllAttention() //全部关注的股票
-    val allBuyCodes = getAllBuy() //全部购买的股票
     
     val maplist = pushStocks.map(tp3=>{
 
-        val conceptList = new ListBuffer[String]() //
-        val fenciTp2 = FenCi_Util.createFenCi((tp3._2 ++ tp3._3).map(_.concept).toList)
-        val fenci = fenciTp2._2
+      tp3._2.zipWithIndex.foreach(tp2=>{
+        if(group){
+          tp2._1.similarity = SimilartyUtil.getTsCode(tp2._1.ts_code, trade_date).desc //相似度计算
+          println(s"${tp2._1.modClsName}=================相似度计算完成: ${tp2._2 + 1}/ ${tp3._2.size}")
+        }
+      })
 
-        (tp3._2 ++ tp3._3).foreach(stockResultJson=>{
-
-          val fenciSet = FenCi_Util.createFenCi(List(stockResultJson.concept))._1.map(_._1).toSet
-          //todo 记录热点板块
-           val hotFenciResDto = FenciResDto(
-             stockResultJson.modClsName,
-             stockResultJson.ts_code,
-             Dataset_all_stocks_csv_file.getTsStock(stockResultJson.ts_code).name,
-             fenciSet.flatMap(w=>{hotFenCiList.filter(hw=>hw._1.equals(w))}).toList.sortBy(_._2).reverse
-           )
-
-          stockResultJson.hotSectors = hotFenciResDto.fenciList.map(e=>{
-            s"${e._1}【${e._2}/${hotConcepts.size}】"
-          }).mkString("; ")
-          
-          fenciResDtoList += hotFenciResDto
-
-          
-          //todo 关联冰点板块
-          val coolFenciResDto = FenciResDto(
-            stockResultJson.modClsName,
-            stockResultJson.ts_code,
-            stockResultJson.name,
-            fenciSet.flatMap(w=>{coolFenCiList.filter(hw=>hw._1.equals(w))}).toList.sortBy(_._2).reverse
-          )
-
-          stockResultJson.coolSectors = coolFenciResDto.fenciList.map(e=>{
-            s"${e._1}【${e._2}/${coolConcepts.size}】"
-          }).mkString("; ")
-
-          //todo 计算龙虎榜信息
-          stockResultJson.topInstitutions = Dataset_top_Inst_dir.existTopInst(stockResultJson.ts_code, trade_date)
-
-          //
-          if(allAttentionCodes.contains(stockResultJson.ts_code)){
-            stockResultJson.attention = "已关注"
-          }
-          if(allBuyCodes.contains(stockResultJson.ts_code)){
-            stockResultJson.buy = "已购买"
-          }
-        })
-
-        tp3._2.zipWithIndex.foreach(tp2=>{
-          if(group){
-            tp2._1.similarity = SimilartyUtil.getTsCode(tp2._1.ts_code, trade_date).desc //相似度计算
-            println(s"${tp2._1.modClsName}=================相似度计算完成: ${tp2._2 + 1}/ ${tp3._2.size}")
-          }
-        })
+      //对推荐股票的板块，概念进行分词
+      val fenciTp2 = FenCi_Util.createFenCi(tp3._2.map(_.concept).toList)
+      val fenci = fenciTp2._2
 
         val head = (tp3._2 ++ tp3._3).head
         val map = new util.HashMap[String, Object]()
