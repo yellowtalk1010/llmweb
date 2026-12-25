@@ -268,7 +268,7 @@ class TusharePushStockController {
     //获取历史的推荐数据
     val histories = stockResultJsonList.slice(1, stockResultJsonList.length).flatMap(e=>e).sortBy(_.modWinRate).reverse
 
-    //TODO 过滤掉历史数据中重复出现的数据，仅保留最近的历史数据。并且历史数据不能在 最新的 heads 数据中
+    //TODO 根据模型分类：（模型，模型最新推荐，模型历史推荐）
     val pushStocks = modWinRateClsNames.map(_._1).map(clsName=>{
       //最新数据
       val headList = heads.filter(_.modClsName.equals(clsName)).sortBy(_.turnoverRate).reverse
@@ -284,8 +284,14 @@ class TusharePushStockController {
         .filter(e=> !headList.map(_.ts_code).contains(e.ts_code)) //不能在headList中
         .sortBy(_.turnoverRate)
         .reverse
+
       (clsName, headList, historyList)
-    })
+
+    }).map(tp3=>(
+        tp3._1,
+        tp3._2.filter(! _.name.contains("ST")), //移除ST股票
+        tp3._3.filter(! _.name.contains("ST"))) //移除ST股票
+      ).filter(tp3=>(tp3._2 ++ tp3._3).size > 0)
 
     //TODO 计算历史上出现的次数
     //计算前推30天的具体日期
@@ -322,13 +328,7 @@ class TusharePushStockController {
     val allAttentionCodes = getAllAttention() //全部关注的股票
     val allBuyCodes = getAllBuy() //全部购买的股票
     
-    val maplist = pushStocks
-      .map(e=>(e._1,
-        e._2.sortBy(_.historyHitCount).reverse.filter(! _.name.contains("ST")),
-        e._3.sortBy(_.historyHitCount).reverse.filter(! _.name.contains("ST")))
-      )
-      .filter(e=>(e._2 ++ e._3).size > 0)
-      .map(tp3=>{
+    val maplist = pushStocks.map(tp3=>{
 
         val conceptList = new ListBuffer[String]() //
         val fenciTp2 = FenCi_Util.createFenCi((tp3._2 ++ tp3._3).map(_.concept).toList)
