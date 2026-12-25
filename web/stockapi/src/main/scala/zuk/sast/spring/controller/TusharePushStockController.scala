@@ -73,8 +73,6 @@ class TusharePushStockController {
     }
   }
 
-
-
   /***
    * 获取结果文件路径
    * @return
