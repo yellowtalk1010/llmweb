@@ -351,7 +351,8 @@ class TusharePushStockController {
 
 
     //TODO 按模型推荐处理热点问题
-    val fenciResDtoList = ListBuffer[FenciResDto]()
+    val hotFenciResDtoList = ListBuffer[FenciResDto]()
+    val coolFenciResDtoList = ListBuffer[FenciResDto]()
     pushStocks.foreach(tp3=>{
 
       (tp3._2 ++ tp3._3).foreach(stockResultJson=>{
@@ -372,6 +373,13 @@ class TusharePushStockController {
           s"${e._1}【${e._2}/${coolConcepts.size}】"
         }).mkString("; ")
 
+
+        //todo 记录最新推荐的股票的分析结果
+        if (tp3._2.map(_.ts_code).contains(stockResultJson.ts_code)) {
+          //判断是否在最新推荐的股票序列里面，如果是，则保存起来
+          coolFenciResDtoList += coolFenciResDto
+        }
+
         //todo 分词后去匹配热点板块
         val hotFenciResDto = FenciResDto(
           stockResultJson.modClsName,
@@ -390,7 +398,7 @@ class TusharePushStockController {
         //todo 记录最新推荐的股票的分析结果
         if (tp3._2.map(_.ts_code).contains(stockResultJson.ts_code)) {
           //判断是否在最新推荐的股票序列里面，如果是，则保存起来
-          fenciResDtoList += hotFenciResDto
+          hotFenciResDtoList += hotFenciResDto
         }
 
       })
@@ -401,29 +409,55 @@ class TusharePushStockController {
       val modName = tp3._1
 
       val LEN = 8
-      val hotFenciTypeList = fenciResDtoList.filter(_.modCls.equals(modName)).sortBy(_.fenciList.size).reverse //股票的板块和概念，分词后，出现在热点题材（涨停）中分词的类型
-      val hotFenciNumList = fenciResDtoList.filter(_.modCls.equals(modName)).sortBy(_.fenciList.map(_._2).sum).reverse //分词类型的数量
+      val hotFenciTypeList = hotFenciResDtoList.filter(_.modCls.equals(modName)).sortBy(_.fenciList.size).reverse //股票的板块和概念，分词后，出现在热点题材（涨停）中分词的类型
+      val hotFenciNumList = hotFenciResDtoList.filter(_.modCls.equals(modName)).sortBy(_.fenciList.map(_._2).sum).reverse //分词类型的数量
 
-      val str1 = (if (hotFenciTypeList.size > LEN) {
+      val hotStr1 = (if (hotFenciTypeList.size > LEN) {
         hotFenciTypeList.take(LEN)
       }
       else {
         hotFenciTypeList
       }).map(e => s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
 
-      val str2 = (if (hotFenciNumList.size > LEN) {
+      val hotStr2 = (if (hotFenciNumList.size > LEN) {
         hotFenciNumList.take(LEN)
       }
       else {
         hotFenciNumList
       }).map(e => s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
 
-      tp3._2.filter(e=>str1.contains(e.ts_code)).foreach(e=>{
+      tp3._2.filter(e=>hotStr1.contains(e.ts_code)).foreach(e=>{
         e.name = e.name + s"【命中热点类型】"
       })
 
-      tp3._2.filter(e => str2.contains(e.ts_code)).foreach(e => {
+      tp3._2.filter(e => hotStr2.contains(e.ts_code)).foreach(e => {
         e.name = e.name + s"【命中热点数量】"
+      })
+
+
+      val coolFenciTypeList = coolFenciResDtoList.filter(_.modCls.equals(modName)).sortBy(_.fenciList.size).reverse //股票的板块和概念，分词后，出现在热点题材（涨停）中分词的类型
+      val coolFenciNumList = coolFenciResDtoList.filter(_.modCls.equals(modName)).sortBy(_.fenciList.map(_._2).sum).reverse //分词类型的数量
+
+      val coolStr1 = (if (coolFenciTypeList.size > LEN) {
+        coolFenciTypeList.take(LEN)
+      }
+      else {
+        coolFenciTypeList
+      }).map(e => s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
+
+      val coolStr2 = (if (coolFenciNumList.size > LEN) {
+        coolFenciNumList.take(LEN)
+      }
+      else {
+        coolFenciNumList
+      }).map(e => s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
+
+      tp3._2.filter(e => coolStr1.contains(e.ts_code)).foreach(e => {
+        e.name = e.name + s"【命中冰点类型】"
+      })
+
+      tp3._2.filter(e => coolStr2.contains(e.ts_code)).foreach(e => {
+        e.name = e.name + s"【命中冰点数量】"
       })
 
     })
