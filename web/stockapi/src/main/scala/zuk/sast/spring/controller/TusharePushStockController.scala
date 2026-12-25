@@ -29,6 +29,7 @@ import java.util.concurrent.Executors
 import scala.beans.BeanProperty
 import scala.collection.mutable.ListBuffer
 import scala.jdk.CollectionConverters.*
+import java.math.{BigDecimal, RoundingMode}
 
 
 case class FenciResDto(@BeanProperty modCls: String,
@@ -370,7 +371,8 @@ class TusharePushStockController {
         )
 
         stockResultJson.coolSectors = coolFenciResDto.fenciList.map(e => {
-          s"${e._1}【${e._2}/${coolConcepts.size}】"
+          val rate = new BigDecimal(e._2).divide(new BigDecimal(coolConcepts.size), 3, RoundingMode.UP).floatValue()
+          s"${e._1}【${e._2}/${coolConcepts.size}=${rate}】"
         }).mkString("; ")
 
 
@@ -391,7 +393,8 @@ class TusharePushStockController {
         )
 
         stockResultJson.hotSectors = hotFenciResDto.fenciList.map(e => {
-          s"${e._1}【${e._2}/${hotConcepts.size}】"
+          val rate = new BigDecimal(e._2).divide(new BigDecimal(hotConcepts.size), 3, RoundingMode.UP).floatValue()
+          s"${e._1}【${e._2}/${hotConcepts.size}=${rate}】"
         }).mkString("; ")
 
 
