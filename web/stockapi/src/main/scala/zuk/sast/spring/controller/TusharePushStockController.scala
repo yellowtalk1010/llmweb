@@ -176,9 +176,6 @@ class TusharePushStockController {
     response.put("code", s"success")
     response.put("time", s"${System.currentTimeMillis()}")
 
-    //选择的模型
-    val modSet = modType.split(";").toSet //切割
-
     val trade_date = if(StringUtils.isNotBlank(tradedate))
       response.put("tradedate", tradedate)
       val selectDate = tradedate.replaceAll("-", "")
@@ -256,6 +253,7 @@ class TusharePushStockController {
     })
 
     //根据模型胜率排序，key是模型，value模型胜率
+    val modSet = modType.split(";").toSet //切割用户选择的模型
     val modWinRateClsNames = stockResultJsonList.flatMap(e=>e)
       .groupBy(_.modClsName)
       .filter(e=>modSet.map(_.toUpperCase).contains(e._1.toUpperCase))
