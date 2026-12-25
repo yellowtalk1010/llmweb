@@ -198,6 +198,16 @@ class TusharePushStockController {
     }
     println(s"推荐结果的交易日期:${trade_date}")
 
+    //判断结果路径是否存在
+    val file: File = new File(s"${ParseCammandParam.param.engineInfo.result_json_dir}${File.separator}${trade_date}")
+    log.info(s"推荐结构路径:${file.getAbsolutePath}, ${file.exists()}")
+    if(!file.exists()){
+      response.put("data", Array(new util.HashMap[String, Object]()).toList.asJava)
+      log.info(s"分析引擎结果路径不存在: ${file.getAbsolutePath}")
+      return response
+    }
+
+
     //TODO 从涨停和跌停中获取涨停的板块
     val hotDtos = this.tushareStock_limit_up_Impl.getStocks(QuerTushareStockDto("", TushareStock_limit_up_Impl.limit_up, trade_date, trade_date)).asScala
     if(hotDtos!=null && hotDtos.size>0){
@@ -212,16 +222,6 @@ class TusharePushStockController {
     }
     val coolConcepts = coolDtos.map(_.concept).toList
     val coolFenCiList = FenCi_Util.createFenCi(coolConcepts)._1.take(50)
-
-
-    //判断结果路径是否存在
-    val file: File = new File(s"${ParseCammandParam.param.engineInfo.result_json_dir}${File.separator}${trade_date}")
-    log.info(s"推荐结构路径:${file.getAbsolutePath}, ${file.exists()}")
-    if(!file.exists()){
-      response.put("data", Array(new util.HashMap[String, Object]()).toList.asJava)
-      log.info(s"分析引擎结果路径不存在: ${file.getAbsolutePath}")
-      return response
-    }
 
     /***
      * 列出今天模型推荐的全部结果文件集
