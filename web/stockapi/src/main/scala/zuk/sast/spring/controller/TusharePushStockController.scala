@@ -306,6 +306,7 @@ class TusharePushStockController {
         e.name = s"${e.name}【${dangersDesc}】"
       }
 
+      //在历史结论中出现的次数
       TushareStock_module_Impl.modelTestbackResultMap.asScala.map(tp2 => {
         val ls = tp2._2.filter(_.stockCode.equals(e.ts_code)).filter(_.tradedate.toLong > historyStr.toLong)
         val times = ls.size
