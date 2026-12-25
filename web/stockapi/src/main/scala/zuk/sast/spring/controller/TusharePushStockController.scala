@@ -177,13 +177,25 @@ class TusharePushStockController {
     response.put("time", s"${System.currentTimeMillis()}")
 
     val trade_date = if(StringUtils.isNotBlank(tradedate))
-      tradedate.replaceAll("-", "")
+      val selectDate = tradedate.replaceAll("-", "")
+      log.info(s"选择模型:${modType}， 选择交易日期：${selectDate}")
+      selectDate
     else {
-      val sdf = new SimpleDateFormat("yyyyMMdd")
-      sdf.format(new Date())
+      val result_json_dir = new File(ParseCammandParam.param.engineInfo.result_json_dir)
+      if(!result_json_dir.exists()){
+        println(s"${result_json_dir.getAbsolutePath}路径不存在")
+        System.exit(1)
+      }
+      // 取当日时间
+      // val sdf = new SimpleDateFormat("yyyyMMdd")
+      // sdf.format(new Date())
+
+      //todo 取结果集中的最新最近时间
+      val lastestDate = result_json_dir.listFiles().map(_.getName.toLong).sorted.reverse.head.toString
+      log.info(s"选择模型:${modType}， 最新交易日期：${lastestDate}")
+      lastestDate
     }
-    
-    log.info(s"选择模型:${modType}， 交易日期：${tradedate}转${trade_date}")
+
     val modSet = modType.split(";").toSet //切割
 
     //TODO 从涨停和跌停中获取涨停的板块
