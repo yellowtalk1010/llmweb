@@ -176,9 +176,13 @@ class TusharePushStockController {
     response.put("code", s"success")
     response.put("time", s"${System.currentTimeMillis()}")
 
+    //选择的模型
+    val modSet = modType.split(";").toSet //切割
+
     val trade_date = if(StringUtils.isNotBlank(tradedate))
+      response.put("tradedate", tradedate)
       val selectDate = tradedate.replaceAll("-", "")
-      log.info(s"选择模型:${modType}， 选择交易日期：${selectDate}")
+      log.info(s"选择模型:${modType}， 用户选择交易日期：${selectDate}")
       selectDate
     else {
       val result_json_dir = new File(ParseCammandParam.param.engineInfo.result_json_dir)
@@ -187,16 +191,12 @@ class TusharePushStockController {
         System.exit(1)
       }
       // 取当日时间
-      // val sdf = new SimpleDateFormat("yyyyMMdd")
-      // sdf.format(new Date())
-
-      //todo 取结果集中的最新最近时间
-      val lastestDate = result_json_dir.listFiles().map(_.getName.toLong).sorted.reverse.head.toString
-      log.info(s"选择模型:${modType}， 最新交易日期：${lastestDate}")
-      lastestDate
+       val sdf = new SimpleDateFormat("yyyy-MM-dd")
+       val str = sdf.format(new Date())
+      response.put("tradedate", str.replaceAll("-", ""))
+      str
     }
-
-    val modSet = modType.split(";").toSet //切割
+    println(s"推荐结果的交易日期:${trade_date}")
 
     //TODO 从涨停和跌停中获取涨停的板块
     val hotDtos = this.tushareStock_limit_up_Impl.getStocks(QuerTushareStockDto("", TushareStock_limit_up_Impl.limit_up, trade_date, trade_date)).asScala
@@ -205,14 +205,14 @@ class TusharePushStockController {
     }
     val hotConcepts = hotDtos.map(_.concept).toList
     val hotFenCiList = FenCi_Util.createFenCi(hotConcepts)._1.take(50)
+
     val coolDtos = this.tushareStock_limit_down_Impl.getStocks(QuerTushareStockDto("", TushareStock_limit_down_Impl.limit_down, trade_date, trade_date)).asScala
     if (coolDtos != null && coolDtos.size > 0) {
       log.info(s"跌停的日期：${coolDtos.groupBy(_.tradedate).map(_._1).mkString(";")}")
     }
-    
-    //todo 分词
     val coolConcepts = coolDtos.map(_.concept).toList
     val coolFenCiList = FenCi_Util.createFenCi(coolConcepts)._1.take(50)
+
 
     //判断结果路径是否存在
     val file: File = new File(s"${ParseCammandParam.param.engineInfo.result_json_dir}${File.separator}${trade_date}")
