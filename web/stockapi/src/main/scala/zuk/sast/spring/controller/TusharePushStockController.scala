@@ -284,7 +284,7 @@ class TusharePushStockController {
         }
       }).toList
         .filter(e=> !headList.map(_.ts_code).contains(e.ts_code)) //不能在headList中
-        .sortBy(_.file.getName)
+        .sortBy(_.turnoverRate)
         .reverse
       (clsName, headList, historyList)
     })
