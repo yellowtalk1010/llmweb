@@ -351,14 +351,6 @@ class TusharePushStockController {
           stockResultJson.coolSectors = coolFenciResDto.fenciList.map(e=>{
             s"${e._1}【${e._2}/${coolConcepts.size}】"
           }).mkString("; ")
-          
-//          stockResultJson.coolSectors = fenciSet.flatMap(w=>{
-//            coolFenCiList.filter(hw=>hw._1.equals(w))
-//          }).toList
-//            .sortBy(_._2).reverse
-//            .map(e=>{
-//              s"${e._1}【${e._2}/${coolConcepts.size}】"
-//            }).mkString("; ")
 
           //todo 计算龙虎榜信息
           stockResultJson.topInstitutions = Dataset_top_Inst_dir.existTopInst(stockResultJson.ts_code, trade_date)
