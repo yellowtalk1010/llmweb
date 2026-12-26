@@ -76,7 +76,7 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
    * @return
    */
   override def handleTaskResult(): Unit = {
-    //todo 无需处理直接手动删除
+    //todo 过期日期直接删除
   }
 
 }
