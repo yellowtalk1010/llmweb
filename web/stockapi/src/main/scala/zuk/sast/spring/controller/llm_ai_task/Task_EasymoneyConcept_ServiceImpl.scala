@@ -51,7 +51,8 @@ class Task_EasymoneyConcept_ServiceImpl extends ITaskService {
    * @return
    */
   override def createTaskId(input: String): String = {
-    this.task_ai + "_" + taskName + "_" + input
+    val id = this.task_ai + "_" + taskName + "_" + input.replaceAll("\\.", "_")
+    id
   }
 
   private def initTask(): Unit = synchronized {
