@@ -4,7 +4,7 @@ trait ITaskService {
 
   val task_ai = "task_ai"
 
-  def taskNane: String
+  def taskName: String
 
   /** *
    * 创建任务id

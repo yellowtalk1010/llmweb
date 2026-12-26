@@ -44,7 +44,16 @@ class Task_EasymoneyConcept_ServiceImpl extends ITaskService {
 
   }
 
-  
+  /** *
+   * 创建任务id
+   *
+   * @param input
+   * @return
+   */
+  override def createTaskId(input: String): String = {
+    this.task_ai + "_" + taskName + "_" + input
+  }
+
   private def initTask(): Unit = synchronized {
 
     if (stockInfoEntityList.size > 5000) {
@@ -58,7 +67,7 @@ class Task_EasymoneyConcept_ServiceImpl extends ITaskService {
         stockInfoEntity.stockCode = e._2.ts_code
         stockInfoEntity.stockName = e._2.name
         stockInfoEntity.concept = Dataset_concept_dir.getConcept(e._2.ts_code)
-        stockInfoEntity.id = super.createTaskId(stockInfoEntity.stockCode)
+        stockInfoEntity.id = createTaskId(stockInfoEntity.stockCode)
         stockInfoEntity.conceptFile = Dataset_concept_dir.getFile(e._2.ts_code)
         stockInfoEntity
       })
@@ -102,7 +111,7 @@ class Task_EasymoneyConcept_ServiceImpl extends ITaskService {
       while (st){
         try {
           //任务结果保存文件夹
-          val taskResultDir = new File(task_ai + "/" + this.taskNane)
+          val taskResultDir = new File(task_ai)
           if(taskResultDir.exists() && taskResultDir.isDirectory){
             //获取全部结果文件
             val files = taskResultDir.listFiles()
@@ -146,5 +155,5 @@ class Task_EasymoneyConcept_ServiceImpl extends ITaskService {
     })
   }
 
-  override def taskNane: String = "concept"
+  override def taskName: String = "concept"
 }
