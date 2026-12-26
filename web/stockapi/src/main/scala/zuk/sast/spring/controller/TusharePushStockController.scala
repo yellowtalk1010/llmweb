@@ -204,12 +204,7 @@ class TusharePushStockController {
       return response
     }
 
-
-
-    /***
-     * 列出今天模型推荐的全部结果文件集
-     */
-
+    //TODO 列出今天模型推荐的全部结果文件集
     val todayModelAdviseJsonFiles = file.listFiles().filter(f=>f.getName.endsWith(".json") && f.getName.startsWith(trade_date)).sortBy(_.getName).reverse
     log.info(s"输出今日模型推荐的最新结果json文件：${todayModelAdviseJsonFiles.map(_.getName).head}")
     val subJsonFiles = if(todayModelAdviseJsonFiles.size > 5){
