@@ -4,10 +4,8 @@ import com.alibaba.fastjson2.JSONObject
 import org.apache.commons.io.FileUtils
 import org.apache.commons.lang3.StringUtils
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import zuk.sast.spring.controller.TushareStockControllerDTO
-import zuk.sast.spring.controller.component.LLM_Component
 import zuk.tu_share.ParseCammandParam
 import zuk.tu_share.dto.TsStock
 import zuk.tu_share.pass.PassFactory
@@ -67,9 +65,6 @@ object TushareStock_module_Impl {
 class TushareStock_module_Impl extends ITushareStockService {
 
   private val log = LoggerFactory.getLogger(classOf[TushareStock_module_Impl])
-
-  @Autowired
-  private var tushareConceptComponent: LLM_Component = null
   
   override def getType(): String = "module"
 
