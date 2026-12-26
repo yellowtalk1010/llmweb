@@ -5,10 +5,10 @@ import org.apache.commons.io.FileUtils
 import org.apache.commons.lang3.StringUtils
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
+import zuk.sast.spring.controller.llm_ai_task.Task_EasymoneyConcept
 import zuk.sast.spring.controller.mapper.StockMapper
 import zuk.sast.spring.controller.mapper.entity.StockInfoEntity
 import zuk.token.TaskHandleFactory
-import zuk.token.providers.llm_ai_tasks.Task_EasymoneyConcept
 import zuk.tu_share.dto.TsStock
 import zuk.tu_share.ParseCammandParam
 import zuk.tu_share.utils.{Dataset_all_stocks_csv_file, Dataset_concept_dir, Dataset_module_history_rtk_dir}

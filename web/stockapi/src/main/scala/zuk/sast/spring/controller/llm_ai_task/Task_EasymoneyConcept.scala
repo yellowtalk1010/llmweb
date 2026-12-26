@@ -1,6 +1,7 @@
-package zuk.token.providers.llm_ai_tasks
+package zuk.sast.spring.controller.llm_ai_task
 
 import org.apache.commons.lang3.StringUtils
+import zuk.token.providers.llm_ai_tasks.ITask
 
 import scala.beans.BeanProperty
 import scala.jdk.CollectionConverters.*

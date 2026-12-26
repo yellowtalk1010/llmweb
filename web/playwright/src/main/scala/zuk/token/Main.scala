@@ -2,7 +2,7 @@ package zuk.token
 
 import zuk.token.providers.ChromeBrowser
 import zuk.token.providers.deepseek.DeepseekWeb
-import zuk.token.providers.llm_ai_tasks.Task_EasymoneyConcept
+import zuk.token.providers.llm_ai_tasks.Mock_task
 
 object Main {
 
@@ -27,7 +27,7 @@ object Main {
 
     try {
       TaskHandleFactory.initTask()
-      val task = new Task_EasymoneyConcept()
+      val task = new Mock_task()
       task.chatContent = content
       TaskHandleFactory.TASK_QUEUE.push(task)
       Thread.sleep(99999)
