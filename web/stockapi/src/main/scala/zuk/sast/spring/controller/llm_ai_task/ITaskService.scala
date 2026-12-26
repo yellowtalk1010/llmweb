@@ -1,6 +1,6 @@
 package zuk.sast.spring.controller.llm_ai_task
 
-trait ITask {
+trait ITaskService {
 
   /** *
    * 创建任务id
