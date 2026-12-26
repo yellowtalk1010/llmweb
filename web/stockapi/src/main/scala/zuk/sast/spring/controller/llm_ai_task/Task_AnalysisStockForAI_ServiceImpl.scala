@@ -35,9 +35,9 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
 
   @PostConstruct
   def init(): Unit = {
-//    Dataset_all_stocks_csv_file.getTsStockList.take(10).foreach(e=>{
-//      addTask(e.ts_code)
-//    })
+    Dataset_all_stocks_csv_file.getTsStockList.take(1).foreach(e=>{
+      addTask(e.ts_code)
+    })
   }
 
   /***
@@ -52,7 +52,7 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
 
     map.asScala.filter(_._2.size == 0).foreach(tp2=>{
       val stockCode = tp2._1
-      if(timesMap.get(stockCode) < 2 ){
+      if(timesMap.get(stockCode) < 1 ){
 
         val task = new Task_AnalysisStockForAI
         task.stockCode = stockCode
