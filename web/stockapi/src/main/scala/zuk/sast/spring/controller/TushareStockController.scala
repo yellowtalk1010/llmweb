@@ -1,7 +1,6 @@
 package zuk.sast.spring.controller
 
 import jakarta.annotation.PostConstruct
-import org.apache.commons.io.FileUtils
 import org.apache.commons.lang3.StringUtils
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
@@ -11,12 +10,8 @@ import zuk.sast.spring.controller.component.*
 import zuk.sast.spring.controller.mapper.StockMapper
 import zuk.sast.spring.controller.mapper.entity.StockEntity
 import zuk.sast.spring.controller.service.tushareStockImpl.*
-import zuk.tu_share.dto.TsStock
-import zuk.tu_share.module.MA4_Model
-import zuk.tu_share.pass.PassFactory
 import zuk.tu_share.utils.*
 
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util
 import java.util.concurrent.Executors
@@ -68,9 +63,6 @@ class TushareStockController {
 
   @Autowired
   private var stockMapper: StockMapper = null
-
-  @Autowired
-  private var tushareConceptComponent: TushareConceptComponent = null
   
   @Autowired
   private var tushareStockServiceList: java.util.List[ITushareStockService] = null
