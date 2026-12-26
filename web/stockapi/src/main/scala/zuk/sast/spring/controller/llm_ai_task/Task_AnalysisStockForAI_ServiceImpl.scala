@@ -33,7 +33,9 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
 
   @PostConstruct
   def init(): Unit = {
-
+    Dataset_all_stocks_csv_file.getTsStockList.take(10).foreach(e=>{
+      handleTask(e.ts_code)
+    })
   }
 
   /***
