@@ -2,6 +2,10 @@ package zuk.sast.spring.controller.llm_ai_task
 
 trait ITaskService {
 
+  val task_ai = "task_ai"
+
+  def taskNane: String
+
   /** *
    * 创建任务id
    *

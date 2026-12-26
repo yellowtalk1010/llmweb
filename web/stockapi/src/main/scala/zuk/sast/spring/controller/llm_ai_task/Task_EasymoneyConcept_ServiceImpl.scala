@@ -102,7 +102,7 @@ class Task_EasymoneyConcept_ServiceImpl extends ITaskService {
       while (st){
         try {
           //任务结果保存文件夹
-          val taskResultDir = new File("task_ai")
+          val taskResultDir = new File(task_ai + "/" + this.taskNane)
           if(taskResultDir.exists() && taskResultDir.isDirectory){
             //获取全部结果文件
             val files = taskResultDir.listFiles()
@@ -145,4 +145,6 @@ class Task_EasymoneyConcept_ServiceImpl extends ITaskService {
       }
     })
   }
+
+  override def taskNane: String = "concept"
 }
