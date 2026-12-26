@@ -50,7 +50,7 @@ class Task_EasymoneyConcept extends ITask {
 
   var stockCode: String = ""
   var stockName: String = ""
-  var stockConceptURL: String = ""
+  var stockConceptURL: String = "" //东方财富股票所属概念和板块信息
   //https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code=SH688323&color=b#/hxtc/tcxq
 
   override def createPrompt(): String = {
