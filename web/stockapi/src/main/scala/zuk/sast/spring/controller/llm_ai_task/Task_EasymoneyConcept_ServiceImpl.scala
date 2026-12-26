@@ -22,7 +22,7 @@ import scala.jdk.CollectionConverters.*
  * ai分析股票的概念和板块
  */
 @Component
-class Task_EasymoneyConcept_Component extends ITaskService {
+class Task_EasymoneyConcept_ServiceImpl extends ITaskService {
 
   var executor = Executors.newCachedThreadPool()
 
