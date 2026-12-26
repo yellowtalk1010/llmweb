@@ -130,7 +130,7 @@ class Task_EasymoneyConcept_ServiceImpl extends ITaskService {
               //根据任务id判断
               filecontextList.filter(tp2=>tp2._2.contains(id)).foreach(tp2=>{
                 entity.concept = tp2._2
-                FileUtils.writeStringToFile(new File(entity.conceptFile), entity.concept, "UTF-8") //写入股票的板块和概念
+                Dataset_concept_dir.storeConcept(entity.stockCode, entity.concept) //写入股票的板块和概念
                 println(s"删除${entity.stockCode}, ${entity.stockName}, ${tp2._1.getAbsolutePath}")
                 delFiles += tp2._1
                 this.stockInfoEntityList.filter(_.id.equals(entity.id)).foreach(_.concept = entity.concept)

@@ -51,7 +51,7 @@ object Dataset_concept_dir {
    * @param concept
    */
   def storeConcept(tsCode: String, concept: String): Unit = {
-    val f = new File(ParseCammandParam.param.engineInfo.concept_dir + File.separator + tsCode + "\\.txt")
+    val f = new File(ParseCammandParam.param.engineInfo.concept_dir + File.separator + tsCode + ".txt")
     println(s"保存${tsCode}, ${Dataset_all_stocks_csv_file.getTsStock(tsCode).name}到${f.getAbsolutePath}, ${f.exists()}")
     FileUtils.writeStringToFile(f, concept, "UTF-8")
   }
