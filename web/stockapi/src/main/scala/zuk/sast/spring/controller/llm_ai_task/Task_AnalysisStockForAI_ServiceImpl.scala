@@ -17,6 +17,7 @@ import scala.jdk.CollectionConverters.*
 class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
 
   val map = new ConcurrentHashMap[String, List[String]]()
+  val timesMap = new ConcurrentHashMap[String, Integer]() //最多重试3次
 
   override def taskName: String = "ai_stock_analysis"
 
@@ -26,7 +27,7 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
    * @param stockCode
    * @return
    */
-  private def createTaskIdBySelf(stockCode: String): String = {
+  def createTaskId(stockCode: String): String = {
     val sdf = new SimpleDateFormat("yyyyMMdd")
     val taskid = taskName +"_" + sdf.format(new Date()) + "_" + stockCode.replaceAll("\\.", "_")
     taskid
@@ -44,16 +45,30 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
    *
    * @param stockCode
    */
-  def addTask(stockCode: String): Unit = {
-    val task = new Task_AnalysisStockForAI
-    task.stockCode = stockCode
-    task.stockName = Dataset_all_stocks_csv_file.getTsStock(stockCode).name
-    task.eastMoneyURL = Dataset_all_stocks_csv_file.getTsStock(stockCode).eastmoneyURL
-    task.taskId = this.createTaskId(stockCode)
-    task.chatContent = task.createPrompt()
+  def addTask(stockCode: String): Unit = synchronized {
 
-    //todo 加入任务处理队列
-    TaskHandleFactory.TASK_QUEUE.push(task)
+    map.put(stockCode, List.empty)
+    timesMap.put(stockCode, 0)
+
+    map.asScala.filter(_._2.size == 0).foreach(tp2=>{
+      val stockCode = tp2._1
+      if(timesMap.get(stockCode) < 2 ){
+
+        val task = new Task_AnalysisStockForAI
+        task.stockCode = stockCode
+        task.stockName = Dataset_all_stocks_csv_file.getTsStock(stockCode).name
+        task.eastMoneyURL = Dataset_all_stocks_csv_file.getTsStock(stockCode).eastmoneyURL
+        task.taskId = this.createTaskId(stockCode)
+        task.chatContent = task.createPrompt()
+
+        //todo 加入任务处理队列
+        TaskHandleFactory.TASK_QUEUE.push(task)
+      }
+      val times = timesMap.get(stockCode) + 1
+      timesMap.put(stockCode, times)
+    })
+
+
   }
 
   /***
@@ -62,16 +77,18 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
    * @param stockCode
    * @return
    */
-  def selectTaskResult(stockCode: String): List[String] = {
+  def selectTaskResult(stockCode: String): List[String] = synchronized {
 
-    if(map.get(stockCode)!=null){
+    if(map.get(stockCode)!=null && map.get(stockCode).size > 0){
       map.get(stockCode)
     }
     else {
 
-      val taskId = this.createTaskIdBySelf(stockCode)
+      val taskId = this.createTaskId(stockCode)
       val list = new ListBuffer[String]
-      new File(task_ai).listFiles().filter(_.isFile).foreach(f => {
+      val files = new File(task_ai).listFiles()
+
+      files.filter(_.isFile).foreach(f => {
         val lines = FileUtils.readLines(f, "UTF-8")
         if (lines.asScala.filter(_.contains(taskId)).size > 0) {
           list ++= lines.asScala
