@@ -40,6 +40,7 @@ object Dataset_concept_dir {
   }
 
   def getFile(tsCode: String): String = {
+    load()
     file_map.get(tsCode)
   }
 
