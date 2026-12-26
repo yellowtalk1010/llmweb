@@ -65,10 +65,7 @@ class TushareStock_My_Impl extends ITushareStockService {
         dto.descList.add(super.calStockActive(dto.stockCode))
 
         //AI分析结果
-        val aiRes = tushareStockAnalysisForAIController.getResult(dto.stockCode)
-        if(StringUtils.isNotBlank(aiRes)){
-          dto.analysisForAI = aiRes
-        }
+        dto.analysisForAI = tushareStockAnalysisForAIController.getResult(dto.stockCode)
 
         //龙虎榜
         dto.topInstitutions = Dataset_top_Inst_dir.existTopInst(dto.stockCode)

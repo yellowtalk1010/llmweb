@@ -18,27 +18,9 @@ class TushareStockAnalysisForAIController {
   @Autowired
   val task_AnalysisStockForAI_ServiceImpl: Task_AnalysisStockForAI_ServiceImpl = null
 
-//  /**
-//   * 龙虎榜机构交易单
-//   * top_inst
-//   */
-//  @GetMapping(value=Array("add"))
-//  def add(stockCode: String): util.Map[String, Object] = {
-//
-//    val tsStock = Dataset_all_stocks_csv_file.getTsStock(stockCode)
-//    if(!tsStock.name.contains("未知")){
-//      task_AnalysisStockForAI_ServiceImpl.addTask(stockCode)
-//    }
-//    val map = new util.HashMap[String, Object]()
-//    map.put("code", s"success")
-//    map.put("time", s"${System.currentTimeMillis()}")
-//    map
-//  }
-
-
   @GetMapping(value=Array("getContent"))
   def getContent(stockCode: String): util.Map[String, Object] = {
-    val lines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode)
+    val lines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
     val map = new util.HashMap[String, Object]()
     map.put("code", s"success")
     map.put("time", s"${System.currentTimeMillis()}")
@@ -59,7 +41,7 @@ class TushareStockAnalysisForAIController {
       "AI分析" + lastLine.replaceAll("FINISHED", "")
     }
     else {
-      ""
+      "AI分析未完成"
     }
 
   }

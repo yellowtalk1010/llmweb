@@ -81,7 +81,7 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
    * @param stockCode
    * @return
    */
-  def selectTaskResult(stockCode: String): List[String] = synchronized {
+  def selectTaskResult(stockCode: String, force: Boolean = false): List[String] = synchronized {
 
     if(map.get(stockCode)!=null && map.get(stockCode).size > 0){
       map.get(stockCode)
@@ -99,7 +99,7 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
           map.put(stockCode, list.toList)
         }
       })
-      if (list.size == 0) {
+      if (list.size == 0 && force) {
         addTask(stockCode)
       }
       list.toList
