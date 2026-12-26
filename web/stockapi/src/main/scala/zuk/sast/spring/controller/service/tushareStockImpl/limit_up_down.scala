@@ -1,20 +1,15 @@
 package zuk.sast.spring.controller.service.tushareStockImpl
 
 import org.apache.commons.lang3.StringUtils
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import zuk.sast.spring.controller.TushareStockControllerDTO
-import zuk.sast.spring.controller.component.TushareConceptComponent
 import zuk.tu_share.dto.TsStock
-import zuk.tu_share.utils.{Dataset_module_history_rtk_dir, Dataset_all_stocks_csv_file}
+import zuk.tu_share.utils.{Dataset_all_stocks_csv_file, Dataset_concept_dir, Dataset_module_history_rtk_dir}
 
 import scala.jdk.CollectionConverters.*
 
 @Service
 private abstract class limit_up_down {
-
-  @Autowired
-  private var tushareConceptComponent: TushareConceptComponent = null
 
   /** *
    * 涨停、跌停的股票
@@ -93,7 +88,7 @@ private abstract class limit_up_down {
       val boardName = tsStock.getBoardName(dto.stockCode)
       dto.name = s"${dto.name}【${boardName}】" //所属主板、创业板、科创、北交
 
-      dto.concept = this.tushareConceptComponent.getStockConceptInfo(dto.stockCode)
+      dto.concept = Dataset_concept_dir.getConcept(dto.stockCode)
       dto.eastmoneyURL = tsStock.eastmoneyURL
       dto.conceptURL = tsStock.conceptURL
       dto.zjlxURL = tsStock.zjlxURL
