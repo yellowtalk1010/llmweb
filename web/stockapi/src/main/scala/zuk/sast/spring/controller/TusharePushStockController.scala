@@ -343,7 +343,8 @@ class TusharePushStockController {
    *
    * @param pushStocks 推荐的股票
    */
-  private def handleFenci(trade_date: String, pushStocks: List[Tuple3[String, List[StockResultJson], List[StockResultJson]]]): Tuple2[List[(String, Int)],  List[(String, Int)]] = {
+  private def handleFenci(trade_date: String,
+                          pushStocks: List[Tuple3[String, List[StockResultJson], List[StockResultJson]]]): Tuple2[List[(String, Int)],  List[(String, Int)]] = {
 
 
     //TODO 从涨停和跌停中获取涨停的板块
@@ -492,7 +493,8 @@ class TusharePushStockController {
    * @param trade_date 交易日期
    * @param pushStocks 推荐的股票
    */
-  private def handleBaseInfo(trade_date: String, pushStocks: List[Tuple3[String, List[StockResultJson], List[StockResultJson]]]): Unit = {
+  private def handleBaseInfo(trade_date: String,
+                             pushStocks: List[Tuple3[String, List[StockResultJson], List[StockResultJson]]]): Unit = {
 
     //TODO 计算历史上出现的次数
     //计算前推30天的具体日期
