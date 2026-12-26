@@ -7,15 +7,13 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import zuk.sast.spring.controller.TushareStockControllerDTO
-import zuk.sast.spring.controller.component.TushareConceptComponent
+import zuk.sast.spring.controller.component.LLM_Component
 import zuk.tu_share.ParseCammandParam
 import zuk.tu_share.dto.TsStock
 import zuk.tu_share.pass.PassFactory
-import zuk.tu_share.utils.{Dataset_module_history_rtk_dir, Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
+import zuk.tu_share.utils.{Dataset_concept_dir, Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
 
 import java.io.File
-import java.math.{BigDecimal, RoundingMode}
-import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util
@@ -71,7 +69,7 @@ class TushareStock_module_Impl extends ITushareStockService {
   private val log = LoggerFactory.getLogger(classOf[TushareStock_module_Impl])
 
   @Autowired
-  private var tushareConceptComponent: TushareConceptComponent = null
+  private var tushareConceptComponent: LLM_Component = null
   
   override def getType(): String = "module"
 
@@ -147,7 +145,8 @@ class TushareStock_module_Impl extends ITushareStockService {
       val optionTp3 = IncreateDecreateRateDescUtil.getDescription(dto.stockCode)
 
       dto.remark = optionTp3.get._4
-      dto.concept = this.tushareConceptComponent.getStockConceptInfo(dto.stockCode)
+
+      dto.concept = Dataset_concept_dir.getConcept(dto.stockCode)
       dto.eastmoneyURL = tsStock.eastmoneyURL
       dto.conceptURL = tsStock.conceptURL
       dto.zjlxURL = tsStock.zjlxURL
