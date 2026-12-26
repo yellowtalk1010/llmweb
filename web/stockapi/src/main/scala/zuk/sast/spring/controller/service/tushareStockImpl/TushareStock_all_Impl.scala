@@ -1,12 +1,9 @@
 package zuk.sast.spring.controller.service.tushareStockImpl
 
 import org.apache.commons.lang3.StringUtils
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import zuk.sast.spring.controller.TushareStockControllerDTO
-import zuk.sast.spring.controller.component.TushareConceptComponent
-import zuk.sast.spring.controller.service.tushareStockImpl.Tushare_All_Impl
-import zuk.tu_share.utils.Dataset_all_stocks_csv_file
+import zuk.tu_share.utils.{Dataset_all_stocks_csv_file, Dataset_concept_dir}
 
 import java.util
 import scala.jdk.CollectionConverters.*
@@ -18,9 +15,6 @@ object Tushare_All_Impl {
 
 @Service
 class Tushare_All_Impl extends ITushareStockService {
-
-  @Autowired
-  private var tushareConceptComponent: TushareConceptComponent = null
 
   override def getType(): String = Tushare_All_Impl.all
 
@@ -35,7 +29,7 @@ class Tushare_All_Impl extends ITushareStockService {
       //当前股票活跃度
       dto.descList.add(super.calStockActive(dto.stockCode))
 
-      dto.concept = this.tushareConceptComponent.getStockConceptInfo(dto.stockCode)
+      dto.concept = Dataset_concept_dir.getConcept(dto.stockCode)
       dto.eastmoneyURL = e.eastmoneyURL
       dto.conceptURL = e.conceptURL
       dto.zjlxURL = e.zjlxURL
