@@ -1,6 +1,6 @@
 package zuk.token.test
 
-import zuk.token.providers.tasks.ITask
+import zuk.token.providers.llm_ai_tasks.ITask
 
 class TaskTest extends ITask {
 

@@ -4,7 +4,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import zuk.token.TaskHandleFactory
 import zuk.token.providers.ChromeBrowser
 import zuk.token.providers.deepseek.DeepseekWeb
-import zuk.token.providers.tasks.ITask
+import zuk.token.providers.llm_ai_tasks.ITask
 
 import java.util.UUID
 

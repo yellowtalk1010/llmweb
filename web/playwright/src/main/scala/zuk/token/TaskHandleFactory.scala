@@ -4,7 +4,7 @@ package zuk.token
 import zuk.token.providers.deepseek.DeepseekWeb
 import zuk.token.providers.kimi.KimiWeb
 import zuk.token.providers.qianwen.QianwenWeb
-import zuk.token.providers.tasks.ITask
+import zuk.token.providers.llm_ai_tasks.ITask
 import zuk.token.providers.{ChromeBrowser, IProviderToken}
 
 import java.util

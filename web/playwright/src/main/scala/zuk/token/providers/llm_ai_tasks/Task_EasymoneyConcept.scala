@@ -1,4 +1,4 @@
-package zuk.token.providers.tasks
+package zuk.token.providers.llm_ai_tasks
 
 import org.apache.commons.lang3.StringUtils
 
@@ -40,6 +40,9 @@ import scala.jdk.CollectionConverters.*
  */
 
 /***
+ *
+ * 从东方财富获取股票的板块和概念数据的任务
+ *
  * @param chatContent
  */
 class Task_EasymoneyConcept extends ITask {

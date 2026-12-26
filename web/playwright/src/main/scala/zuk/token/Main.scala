@@ -2,7 +2,7 @@ package zuk.token
 
 import zuk.token.providers.ChromeBrowser
 import zuk.token.providers.deepseek.DeepseekWeb
-import zuk.token.providers.tasks.Task_EasymoneyConcept
+import zuk.token.providers.llm_ai_tasks.Task_EasymoneyConcept
 
 object Main {
 

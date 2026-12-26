@@ -1,4 +1,4 @@
-package zuk.token.providers.tasks
+package zuk.token.providers.llm_ai_tasks
 
 import java.util.UUID
 import scala.beans.BeanProperty
