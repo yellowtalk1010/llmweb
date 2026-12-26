@@ -1,13 +1,10 @@
 package zuk.sast.spring.controller.service.tushareStockImpl
 
 import org.apache.commons.lang3.StringUtils
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import zuk.sast.spring.controller.TushareStockControllerDTO
-import zuk.sast.spring.controller.component.{TushareConceptComponent, TushareInitMA4ModelMA5ModelComponent}
-import zuk.sast.spring.controller.service.tushareStockImpl.TushareStock_My_Impl
 import zuk.tu_share.dto.TsStock
-import zuk.tu_share.utils.{Dataset_all_stocks_csv_file, Dataset_module_history_rtk_dir, Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
+import zuk.tu_share.utils.{Dataset_all_stocks_csv_file, Dataset_concept_dir, Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
 
 import java.util
 import scala.jdk.CollectionConverters.*
@@ -19,9 +16,6 @@ object TushareStock_My_Impl {
 
 @Service
 class TushareStock_My_Impl extends ITushareStockService {
-
-  @Autowired
-  private var tushareConceptComponent: TushareConceptComponent = null
 
   override def getType(): String = TushareStock_My_Impl.my
 
@@ -71,7 +65,8 @@ class TushareStock_My_Impl extends ITushareStockService {
 
         val optionTp3 = IncreateDecreateRateDescUtil.getDescription(dto.stockCode)
         dto.remark = optionTp3.get._4
-        dto.concept = this.tushareConceptComponent.getStockConceptInfo(dto.stockCode)
+
+        dto.concept = Dataset_concept_dir.getConcept(dto.stockCode)
         dto.eastmoneyURL = e.eastmoneyURL
         dto.conceptURL = e.conceptURL
         dto.zjlxURL = e.zjlxURL
