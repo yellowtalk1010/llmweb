@@ -293,55 +293,12 @@ class TusharePushStockController {
 
     }).map(tp3=>(
         tp3._1,
-        tp3._2.filter(! _.name.contains("ST")), //移除ST股票
+        tp3._2.filter(! _.name.contains("ST")).toList, //移除ST股票
         tp3._3.filter(! _.name.contains("ST"))) //移除ST股票
       ).filter(tp3=>(tp3._2 ++ tp3._3).size > 0)
 
-    //TODO 计算历史上出现的次数
-    //计算前推30天的具体日期
-    val historyDay = LocalDate.now().minusDays(30)
-    val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-    val historyStr = historyDay.format(formatter)
-
-    val allAttentionCodes = getAllAttention() //全部关注的股票
-    val allBuyCodes = getAllBuy() //全部购买的股票
-
-    pushStocks.flatMap(e=>e._2 ++ e._3).foreach(stockResultJson=>{
-
-      //todo 添加股票所在板块信息
-      val tsStock = new TsStock(stockResultJson.ts_code)
-      val boardName = tsStock.getBoardName(stockResultJson.ts_code)
-      stockResultJson.name = s"${stockResultJson.name}【${boardName}】" //添加股票所在板块，深圳主板，上海主板，创业，科创，北交等。
-
-      //todo 关联高风险的退市风险
-      val dangersDesc = Dataset_dangers_stock_dir.getDangersDesc(stockResultJson.ts_code)
-      if(StringUtils.isNotBlank(dangersDesc)){
-        stockResultJson.name = s"${stockResultJson.name}【${dangersDesc}】"
-      }
-
-      //todo 在历史结论中出现的次数
-      TushareStock_module_Impl.modelTestbackResultMap.asScala.map(tp2 => {
-        val ls = tp2._2.filter(_.stockCode.equals(stockResultJson.ts_code)).filter(_.tradedate.toLong > historyStr.toLong)
-        val times = ls.size
-        if(times==0){
-          ""
-        }
-        else {
-          s"${tp2._1}(${times}次，最近${ls.head.tradedate})"
-        }
-      }).filter(StringUtils.isNotBlank(_)).map(_.replaceAll("_MODEL", "")).foreach(stockResultJson.descList.add(_))
-
-      //todo 计算龙虎榜信息
-      stockResultJson.topInstitutions = Dataset_top_Inst_dir.existTopInst(stockResultJson.ts_code, trade_date)
-
-      //
-      if (allAttentionCodes.contains(stockResultJson.ts_code)) {
-        stockResultJson.attention = "已关注"
-      }
-      if (allBuyCodes.contains(stockResultJson.ts_code)) {
-        stockResultJson.buy = "已购买"
-      }
-    })
+    //TODO 添加基本信息
+    this.handleBaseInfo(trade_date = trade_date, pushStocks = pushStocks)
 
     if(group){
       //TODO 计算推荐数据的相似度
@@ -509,6 +466,56 @@ class TusharePushStockController {
 
     response
 
+  }
+
+
+  private def handleBaseInfo(trade_date: String, pushStocks: List[Tuple3[String, List[StockResultJson], List[StockResultJson]]]): Unit = {
+
+    //TODO 计算历史上出现的次数
+    //计算前推30天的具体日期
+    val historyDay = LocalDate.now().minusDays(30)
+    val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+    val historyStr = historyDay.format(formatter)
+
+    val allAttentionCodes = getAllAttention() //全部关注的股票
+    val allBuyCodes = getAllBuy() //全部购买的股票
+
+    pushStocks.flatMap(e=>e._2 ++ e._3).foreach(stockResultJson=>{
+
+      //todo 添加股票所在板块信息
+      val tsStock = new TsStock(stockResultJson.ts_code)
+      val boardName = tsStock.getBoardName(stockResultJson.ts_code)
+      stockResultJson.name = s"${stockResultJson.name}【${boardName}】" //添加股票所在板块，深圳主板，上海主板，创业，科创，北交等。
+
+      //todo 关联高风险的退市风险
+      val dangersDesc = Dataset_dangers_stock_dir.getDangersDesc(stockResultJson.ts_code)
+      if(StringUtils.isNotBlank(dangersDesc)){
+        stockResultJson.name = s"${stockResultJson.name}【${dangersDesc}】"
+      }
+
+      //todo 在历史结论中出现的次数
+      TushareStock_module_Impl.modelTestbackResultMap.asScala.map(tp2 => {
+        val ls = tp2._2.filter(_.stockCode.equals(stockResultJson.ts_code)).filter(_.tradedate.toLong > historyStr.toLong)
+        val times = ls.size
+        if(times==0){
+          ""
+        }
+        else {
+          s"${tp2._1}(${times}次，最近${ls.head.tradedate})"
+        }
+      }).filter(StringUtils.isNotBlank(_)).map(_.replaceAll("_MODEL", "")).foreach(stockResultJson.descList.add(_))
+
+      //todo 计算龙虎榜信息
+      stockResultJson.topInstitutions = Dataset_top_Inst_dir.existTopInst(stockResultJson.ts_code, trade_date)
+
+      //
+      if (allAttentionCodes.contains(stockResultJson.ts_code)) {
+        stockResultJson.attention = "已关注"
+      }
+      if (allBuyCodes.contains(stockResultJson.ts_code)) {
+        stockResultJson.buy = "已购买"
+      }
+    })
   }
 
 
