@@ -25,7 +25,7 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
    * @param stockCode
    * @return
    */
-  override def createTaskId(stockCode: String): String = {
+  private def createTaskIdBySelf(stockCode: String): String = {
     val sdf = new SimpleDateFormat("yyyyMMdd")
     val taskid = taskName +"_" + sdf.format(new Date()) + "_" + stockCode.replaceAll("\\.", "_")
     taskid
@@ -33,9 +33,9 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
 
   @PostConstruct
   def init(): Unit = {
-    Dataset_all_stocks_csv_file.getTsStockList.take(10).foreach(e=>{
-      handleTask(e.ts_code)
-    })
+//    Dataset_all_stocks_csv_file.getTsStockList.take(10).foreach(e=>{
+//      addTask(e.ts_code)
+//    })
   }
 
   /***
@@ -43,7 +43,7 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
    *
    * @param stockCode
    */
-  def handleTask(stockCode: String): Unit = {
+  def addTask(stockCode: String): Unit = {
     val task = new Task_AnalysisStockForAI
     task.stockCode = stockCode
     task.stockName = Dataset_all_stocks_csv_file.getTsStock(stockCode).name
