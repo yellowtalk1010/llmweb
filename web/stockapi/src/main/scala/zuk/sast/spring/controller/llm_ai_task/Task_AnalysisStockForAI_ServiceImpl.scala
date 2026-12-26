@@ -1,13 +1,16 @@
 package zuk.sast.spring.controller.llm_ai_task
 
 import jakarta.annotation.PostConstruct
+import org.apache.commons.io.FileUtils
 import org.springframework.stereotype.Component
 import zuk.token.TaskHandleFactory
 import zuk.tu_share.utils.Dataset_all_stocks_csv_file
 
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import scala.collection.mutable.ListBuffer
+import scala.jdk.CollectionConverters.*
 
 @Component
 class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
@@ -33,6 +36,11 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
 
   }
 
+  /***
+   * 添加股票分析的任务
+   *
+   * @param stockCode
+   */
   def handleTask(stockCode: String): Unit = {
     val task = new Task_AnalysisStockForAI
     task.stockCode = stockCode
@@ -42,6 +50,24 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
 
     //todo 加入任务处理队列
     TaskHandleFactory.TASK_QUEUE.push(task)
+  }
+
+  /***
+   * 查询股票分析的结果
+   *
+   * @param stockCode
+   * @return
+   */
+  def selectTaskResult(stockCode: String): List[String] = {
+    val taskId = this.createTaskId(stockCode)
+    val list = new ListBuffer[String]
+    new File(task_ai).listFiles().filter(_.isFile).foreach(f=>{
+      val lines = FileUtils.readLines(f, "UTF-8")
+      if(lines.asScala.filter(_.contains(taskId)).size > 0){
+        list ++= lines.asScala
+      }
+    })
+    list.toList
   }
 
   /** *
