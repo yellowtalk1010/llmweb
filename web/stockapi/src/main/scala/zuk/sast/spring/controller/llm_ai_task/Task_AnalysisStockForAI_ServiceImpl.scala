@@ -49,6 +49,7 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
     task.stockName = Dataset_all_stocks_csv_file.getTsStock(stockCode).name
     task.eastMoneyURL = Dataset_all_stocks_csv_file.getTsStock(stockCode).eastmoneyURL
     task.taskId = this.createTaskId(stockCode)
+    task.chatContent = task.createPrompt()
 
     //todo 加入任务处理队列
     TaskHandleFactory.TASK_QUEUE.push(task)
