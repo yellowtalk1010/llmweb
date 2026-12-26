@@ -1,4 +1,4 @@
-package zuk.sast.spring.controller.llm_ai_task.service
+package zuk.sast.spring.controller.llm_ai_task
 
 import jakarta.annotation.PostConstruct
 import org.apache.commons.io.FileUtils
@@ -22,7 +22,7 @@ import scala.jdk.CollectionConverters.*
  * ai分析股票的概念和板块
  */
 @Component
-class LLM_Component {
+class Task_EasymoneyConcept_Compont {
 
   var executor = Executors.newSingleThreadExecutor()
 
@@ -53,7 +53,7 @@ class LLM_Component {
     }
   }
   
-  private def load(): Unit = synchronized {
+  private def initTask(): Unit = synchronized {
 
     if (stockInfoEntityList.size > 5000) {
       return 
@@ -87,6 +87,8 @@ class LLM_Component {
       task.stockName = e.stockName
       task.stockConceptURL = tsStock.conceptURL
       task.chatContent = task.createPrompt()
+
+      //todo 添加任务
       TaskHandleFactory.TASK_QUEUE.push(task)
     })
 
@@ -96,12 +98,12 @@ class LLM_Component {
   @PostConstruct
   def init(): Unit = {
 
-    //AI任务引擎初始化启动成功
+    //todo 判断AI任务引擎初始化启动成功
     if(!TaskHandleFactory.initTask()){
       return
     }
-    
-    load()
+
+    initTask()
     
     executor.execute(()=>{
       //启动
