@@ -9,13 +9,14 @@ import zuk.tu_share.utils.Dataset_all_stocks_csv_file
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.concurrent.ConcurrentHashMap
 import scala.collection.mutable.ListBuffer
 import scala.jdk.CollectionConverters.*
 
 @Component
 class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
 
-  val stockCodeList = new ListBuffer[String]()
+  val map = new ConcurrentHashMap[String, List[String]]()
 
   override def taskName: String = "ai_stock_analysis"
 
@@ -62,18 +63,27 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
    * @return
    */
   def selectTaskResult(stockCode: String): List[String] = {
-    val taskId = this.createTaskIdBySelf(stockCode)
-    val list = new ListBuffer[String]
-    new File(task_ai).listFiles().filter(_.isFile).foreach(f=>{
-      val lines = FileUtils.readLines(f, "UTF-8")
-      if(lines.asScala.filter(_.contains(taskId)).size > 0){
-        list ++= lines.asScala
-      }
-    })
-    if(list.size==0){
-      addTask(stockCode)
+
+    if(map.get(stockCode)!=null){
+      map.get(stockCode)
     }
-    list.toList
+    else {
+
+      val taskId = this.createTaskIdBySelf(stockCode)
+      val list = new ListBuffer[String]
+      new File(task_ai).listFiles().filter(_.isFile).foreach(f => {
+        val lines = FileUtils.readLines(f, "UTF-8")
+        if (lines.asScala.filter(_.contains(taskId)).size > 0) {
+          list ++= lines.asScala
+          map.put(stockCode, list.toList)
+        }
+      })
+      if (list.size == 0) {
+        addTask(stockCode)
+      }
+      list.toList
+    }
+
   }
 
   /** *
