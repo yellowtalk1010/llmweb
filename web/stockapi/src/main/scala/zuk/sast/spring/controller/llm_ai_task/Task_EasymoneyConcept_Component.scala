@@ -22,9 +22,9 @@ import scala.jdk.CollectionConverters.*
  * ai分析股票的概念和板块
  */
 @Component
-class Task_EasymoneyConcept_Compont {
+class Task_EasymoneyConcept_Component {
 
-  var executor = Executors.newSingleThreadExecutor()
+  var executor = Executors.newCachedThreadPool()
 
   var stockInfoEntityList = new ListBuffer[StockInfoEntity]
 
