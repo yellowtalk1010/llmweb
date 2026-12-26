@@ -28,13 +28,6 @@ class LLM_Component {
 
   var stockInfoEntityList = new ListBuffer[StockInfoEntity]
 
-  def getStockConceptInfo(stockCode: String): String = {
-
-    val concept = Dataset_concept_dir.getConcept(stockCode)
-    concept
-
-  }
-
 
   /***
    * 根据股票代码构建md5作为唯一id
@@ -115,7 +108,7 @@ class LLM_Component {
       var st = true
       while (st){
         try {
-
+          //任务结果保存文件夹
           val taskResultDir = new File("task_ai")
           if(taskResultDir.exists() && taskResultDir.isDirectory){
             //获取全部结果文件
