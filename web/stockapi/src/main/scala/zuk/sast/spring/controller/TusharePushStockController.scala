@@ -211,14 +211,14 @@ class TusharePushStockController {
       log.info(s"涨停的日期：${hotDtos.groupBy(_.tradedate).map(_._1).mkString(";")}")
     }
     val hotConcepts = hotDtos.map(_.concept).toList
-    val hotFenCiList = FenCi_Util.createFenCi(hotConcepts)._1.take(50)
+    val hotFenCiList = FenCi_Util.createFenCi(hotConcepts)._1.take(50) //获取前50个热点词
 
     val coolDtos = this.tushareStock_limit_down_Impl.getStocks(QuerTushareStockDto("", TushareStock_limit_down_Impl.limit_down, trade_date, trade_date)).asScala
     if (coolDtos != null && coolDtos.size > 0) {
       log.info(s"跌停的日期：${coolDtos.groupBy(_.tradedate).map(_._1).mkString(";")}")
     }
     val coolConcepts = coolDtos.map(_.concept).toList
-    val coolFenCiList = FenCi_Util.createFenCi(coolConcepts)._1.take(50)
+    val coolFenCiList = FenCi_Util.createFenCi(coolConcepts)._1.take(50) //获取前50个冰点词
 
     /***
      * 列出今天模型推荐的全部结果文件集
@@ -436,13 +436,12 @@ class TusharePushStockController {
       }).map(e => s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
 
       tp3._2.filter(e=>hotStr1.contains(e.ts_code)).foreach(e=>{
-        e.name = e.name + s"【命中热点类型】"
+        e.descList.add(s"命中热点类型")
       })
 
       tp3._2.filter(e => hotStr2.contains(e.ts_code)).foreach(e => {
-        e.name = e.name + s"【命中热点数量】"
+        e.descList.add(s"命中热点数量")
       })
-
 
       val coolFenciTypeList = coolFenciResDtoList.filter(_.modCls.equals(modName)).sortBy(_.fenciList.size).reverse //股票的板块和概念，分词后，出现在热点题材（涨停）中分词的类型
       val coolFenciNumList = coolFenciResDtoList.filter(_.modCls.equals(modName)).sortBy(_.fenciList.map(_._2).sum).reverse //分词类型的数量
@@ -462,11 +461,11 @@ class TusharePushStockController {
       }).map(e => s"【${e.modCls}, ${e.tsCode}, ${e.tsName}】").mkString("; ")
 
       tp3._2.filter(e => coolStr1.contains(e.ts_code)).foreach(e => {
-        e.name = e.name + s"【命中冰点类型】"
+        e.descList.add(s"命中冰点类型")
       })
 
       tp3._2.filter(e => coolStr2.contains(e.ts_code)).foreach(e => {
-        e.name = e.name + s"【命中冰点数量】"
+        e.descList.add(s"命中冰点数量")
       })
 
     })
