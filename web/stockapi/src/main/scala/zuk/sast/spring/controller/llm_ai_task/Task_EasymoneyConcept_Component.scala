@@ -22,36 +22,28 @@ import scala.jdk.CollectionConverters.*
  * ai分析股票的概念和板块
  */
 @Component
-class Task_EasymoneyConcept_Component {
+class Task_EasymoneyConcept_Component extends ITask {
 
   var executor = Executors.newCachedThreadPool()
 
   var stockInfoEntityList = new ListBuffer[StockInfoEntity]
 
+  @PostConstruct
+  def init(): Unit = {
 
-  /***
-   * 根据股票代码构建md5作为唯一id
-   *
-   * @param input
-   * @return
-   */
-  private def md5(input: String): String = {
-    try {
-      import java.nio.charset.StandardCharsets
-      import java.security.MessageDigest
-
-      val md = MessageDigest.getInstance("MD5")
-      val digest = md.digest(input.getBytes(StandardCharsets.UTF_8))
-      val sb = new java.lang.StringBuilder
-      for (b <- digest) {
-        sb.append(String.format("%02x", b & 0xff))
-      }
-      sb.toString
-    } catch {
-      case e: Exception =>
-        throw new RuntimeException("MD5计算失败", e)
+    //todo 判断AI任务引擎初始化启动成功
+    if(!TaskHandleFactory.initTask()){
+      return
     }
+
+    //todo 初始化任务
+    initTask()
+
+    //todo 任务结果处理
+    handleTaskResult()
+
   }
+
   
   private def initTask(): Unit = synchronized {
 
@@ -66,7 +58,7 @@ class Task_EasymoneyConcept_Component {
         stockInfoEntity.stockCode = e._2.ts_code
         stockInfoEntity.stockName = e._2.name
         stockInfoEntity.concept = Dataset_concept_dir.getConcept(e._2.ts_code)
-        stockInfoEntity.id = md5(stockInfoEntity.stockCode)
+        stockInfoEntity.id = super.createTaskId(stockInfoEntity.stockCode)
         stockInfoEntity.conceptFile = Dataset_concept_dir.getFile(e._2.ts_code)
         stockInfoEntity
       })
@@ -95,16 +87,15 @@ class Task_EasymoneyConcept_Component {
     println(s"任务总数：${TaskHandleFactory.TASK_QUEUE.size()}")
   }
 
-  @PostConstruct
-  def init(): Unit = {
 
-    //todo 判断AI任务引擎初始化启动成功
-    if(!TaskHandleFactory.initTask()){
-      return
-    }
 
-    initTask()
-    
+  /** *
+   * 任务结果处理
+   *
+   * @return
+   */
+  override def handleTaskResult(): Unit = {
+
     executor.execute(()=>{
       //启动
       var st = true
@@ -154,5 +145,4 @@ class Task_EasymoneyConcept_Component {
       }
     })
   }
-
 }
