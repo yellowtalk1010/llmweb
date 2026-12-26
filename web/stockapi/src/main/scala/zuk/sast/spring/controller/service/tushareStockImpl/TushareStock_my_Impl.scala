@@ -1,8 +1,9 @@
 package zuk.sast.spring.controller.service.tushareStockImpl
 
 import org.apache.commons.lang3.StringUtils
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
-import zuk.sast.spring.controller.TushareStockControllerDTO
+import zuk.sast.spring.controller.{TushareStockAnalysisForAIController, TushareStockControllerDTO}
 import zuk.tu_share.dto.TsStock
 import zuk.tu_share.utils.{Dataset_all_stocks_csv_file, Dataset_concept_dir, Dataset_top_Inst_dir, IncreateDecreateRateDescUtil}
 
@@ -16,6 +17,9 @@ object TushareStock_My_Impl {
 
 @Service
 class TushareStock_My_Impl extends ITushareStockService {
+
+  @Autowired
+  var tushareStockAnalysisForAIController: TushareStockAnalysisForAIController = null
 
   override def getType(): String = TushareStock_My_Impl.my
 
@@ -59,6 +63,12 @@ class TushareStock_My_Impl extends ITushareStockService {
 
         //当前股票活跃度
         dto.descList.add(super.calStockActive(dto.stockCode))
+
+        //AI分析结果
+        val aiRes = tushareStockAnalysisForAIController.getResult(dto.stockCode)
+        if(StringUtils.isNotBlank(aiRes)){
+          dto.descList.add(aiRes)
+        }
 
         //龙虎榜
         dto.topInstitutions = Dataset_top_Inst_dir.existTopInst(dto.stockCode)
