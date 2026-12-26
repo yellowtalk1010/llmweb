@@ -48,5 +48,6 @@ case class StockResultJson(){
    */
   @BeanProperty var descList: java.util.List[String] = new util.ArrayList[String]()
 
+  @BeanProperty var analysisForAI: String = "" //AI分析结果
 }
 

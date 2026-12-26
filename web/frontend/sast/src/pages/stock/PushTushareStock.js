@@ -426,8 +426,19 @@ function StockTable({ list, refresh }) {
                     </span>
                   </td>
                   <td className="p-3 max-w-[200px] break-words" style={{ minWidth: "220px" }}>
-                    {item.ts_code}
+                    
+                    {/* ai分析 */}
+                    <a
+                      href={`/pages/StockMarkdown?stockCode=${item.ts_code}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 underline"
+                    >
+                      {item.analysisForAI}
+                    </a>
+
                     <br />
+                    {item.ts_code}
                     <br />
                     <a
                       href={item.eastmoneyURL}
@@ -462,6 +473,7 @@ function StockTable({ list, refresh }) {
                     >
                       {item.topInstitutions}
                     </a>
+
                   </td>
                   <td className="p-2">
                     <a

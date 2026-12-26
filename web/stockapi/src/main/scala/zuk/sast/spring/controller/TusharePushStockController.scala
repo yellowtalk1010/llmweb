@@ -60,6 +60,9 @@ class TusharePushStockController {
   @Autowired
   private var tushareStock_limit_up_Impl: TushareStock_limit_up_Impl = null
 
+  @Autowired
+  var tushareStockAnalysisForAIController: TushareStockAnalysisForAIController = null
+
   @PostConstruct
   def init(): Unit = {
     val stockResultJsonPath = ParseCammandParam.param.engineInfo.result_json_dir
@@ -288,6 +291,9 @@ class TusharePushStockController {
       })
     }
 
+    //TODO 处理AI分析结果
+    handleAI(pushStocks)
+
     //TODO 处理分词信息
     val fenciTp2 = this.handleFenci(trade_date = trade_date, pushStocks = pushStocks)
     val hotFenCiList = fenciTp2._1
@@ -328,6 +334,13 @@ class TusharePushStockController {
     response
 
   }
+
+  private def handleAI(pushStocks: List[Tuple3[String, List[StockResultJson], List[StockResultJson]]]): Unit = {
+    pushStocks.flatMap(_._2).foreach(dto=>{
+      dto.analysisForAI = this.tushareStockAnalysisForAIController.getResult(dto.ts_code)
+    })
+  }
+
 
   /***
    * 处理分词信息

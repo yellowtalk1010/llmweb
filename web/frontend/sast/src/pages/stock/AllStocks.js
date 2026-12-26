@@ -296,8 +296,18 @@ function AllStocks() {
                       </td>
 
                       <td className="p-3 max-w-[200px] break-words" style={{ minWidth: "250px" }}>
-                        {item.stockCode}
+                        {/* ai分析 */}
+                        <a
+                          href={`/pages/StockMarkdown?stockCode=${item.stockCode}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 underline"
+                        >
+                          {item.analysisForAI}
+                        </a>
                         <br />
+
+                        {item.stockCode}
                         <br />
                         <a
                           href={item.eastmoneyURL}
@@ -330,16 +340,6 @@ function AllStocks() {
                           className="text-blue-600 underline"
                         >
                           {item.topInstitutions}
-                        </a>
-                        <br />
-                        {/* ai分析 */}
-                        <a
-                          href={`/pages/StockMarkdown?stockCode=${item.stockCode}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-600 underline"
-                        >
-                          {item.analysisForAI}
                         </a>
                       </td>
 
