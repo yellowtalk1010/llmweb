@@ -56,7 +56,7 @@ class TushareStockAnalysisForAIController {
     val lines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode)
     if(lines.size > 0){
       val lastLine = lines.filter(StringUtils.isNotBlank(_)).last
-      lastLine
+      "AI分析" + lastLine.replaceAll("FINISHED", "")
     }
     else {
       ""

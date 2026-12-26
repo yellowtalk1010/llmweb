@@ -330,7 +330,17 @@ function AllStocks() {
                           className="text-blue-600 underline"
                         >
                           {item.topInstitutions}
-                        </a>  
+                        </a>
+                        <br />
+                        {/* ai分析 */}
+                        <a
+                          href={`/pages/StockMarkdown?stockCode=${item.stockCode}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 underline"
+                        >
+                          {item.analysisForAI}
+                        </a>
                       </td>
 
                       <td>

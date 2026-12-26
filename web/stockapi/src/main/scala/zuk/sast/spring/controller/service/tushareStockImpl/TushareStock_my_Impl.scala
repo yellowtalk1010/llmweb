@@ -67,7 +67,7 @@ class TushareStock_My_Impl extends ITushareStockService {
         //AI分析结果
         val aiRes = tushareStockAnalysisForAIController.getResult(dto.stockCode)
         if(StringUtils.isNotBlank(aiRes)){
-          dto.descList.add(aiRes)
+          dto.analysisForAI = aiRes
         }
 
         //龙虎榜

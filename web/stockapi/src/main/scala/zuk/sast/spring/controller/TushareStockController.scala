@@ -49,6 +49,9 @@ class TushareStockControllerDTO extends StockEntity {
    *
    */
   @BeanProperty var descList: java.util.List[String] = new util.ArrayList[String]()
+
+  //ai 分析结果
+  @BeanProperty var analysisForAI: String = ""
 }
 
 /***
