@@ -27,6 +27,12 @@ object ChromeBrowser {
 
   val executors = concurrent.Executors.newCachedThreadPool()
 
+  /***
+   *
+   * 启动chrome的debug监听模式
+   *
+   * @param list
+   */
   def init(list: List[IProviderToken]): Unit = {
 
     playwright = Playwright.create
