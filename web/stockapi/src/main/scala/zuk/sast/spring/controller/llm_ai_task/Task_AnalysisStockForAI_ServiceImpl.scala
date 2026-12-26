@@ -70,6 +70,9 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
         list ++= lines.asScala
       }
     })
+    if(list.size==0){
+      addTask(stockCode)
+    }
     list.toList
   }
 
