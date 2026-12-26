@@ -3,14 +3,11 @@ package zuk.sast.spring.controller.service.tushareStockImpl
 import jakarta.annotation.PostConstruct
 import org.apache.commons.io.FileUtils
 import org.apache.commons.lang3.StringUtils
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import zuk.consolidation.ConsolidationScanner
 import zuk.sast.spring.controller.TushareStockControllerDTO
-import zuk.sast.spring.controller.component.TushareConceptComponent
-import zuk.sast.spring.controller.service.tushareStockImpl.Tushare_consolidation_Impl
-import zuk.tu_share.ParseCammandParam
 import zuk.tu_share.dto.TsStock
+import zuk.tu_share.utils.Dataset_concept_dir
 
 import java.io.File
 import java.util
@@ -25,9 +22,6 @@ object Tushare_consolidation_Impl {
 
 @Service
 class Tushare_consolidation_Impl extends ITushareStockService {
-  
-  @Autowired
-  private var tushareConceptComponent: TushareConceptComponent = null
 
   private val executor = Executors.newSingleThreadExecutor()
   
@@ -71,7 +65,7 @@ class Tushare_consolidation_Impl extends ITushareStockService {
         dto.eastmoneyURL = tsStock.eastmoneyURL
         dto.zjlxURL = tsStock.zjlxURL
 
-        dto.concept = this.tushareConceptComponent.getStockConceptInfo(dto.stockCode)
+        dto.concept = Dataset_concept_dir.getConcept(dto.stockCode)
         if (attentionSet.contains(dto.stockCode)) {
           dto.attention = "已关注"
         }
