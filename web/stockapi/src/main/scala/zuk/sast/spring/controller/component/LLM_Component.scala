@@ -22,7 +22,7 @@ import scala.jdk.CollectionConverters.*
  * ai分析股票的概念和板块
  */
 @Component
-class TushareConceptComponent {
+class LLM_Component {
 
   var executor = Executors.newSingleThreadExecutor()
 
