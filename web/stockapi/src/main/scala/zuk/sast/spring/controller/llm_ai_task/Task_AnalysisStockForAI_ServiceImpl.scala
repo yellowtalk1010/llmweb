@@ -62,7 +62,7 @@ class Task_AnalysisStockForAI_ServiceImpl extends ITaskService {
    * @return
    */
   def selectTaskResult(stockCode: String): List[String] = {
-    val taskId = this.createTaskId(stockCode)
+    val taskId = this.createTaskIdBySelf(stockCode)
     val list = new ListBuffer[String]
     new File(task_ai).listFiles().filter(_.isFile).foreach(f=>{
       val lines = FileUtils.readLines(f, "UTF-8")
