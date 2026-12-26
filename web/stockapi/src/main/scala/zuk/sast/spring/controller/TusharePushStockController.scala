@@ -223,13 +223,17 @@ class TusharePushStockController {
     /***
      * 列出今天模型推荐的全部结果文件集
      */
-    val jsonfiles = file.listFiles().filter(_.getName.endsWith(".json"))
 
-    val todayModelAdviseJsonFiles = jsonfiles.filter(_.getName.startsWith(trade_date)).sortBy(_.getName).reverse
+    val todayModelAdviseJsonFiles = file.listFiles().filter(f=>f.getName.endsWith(".json") && f.getName.startsWith(trade_date)).sortBy(_.getName).reverse
     log.info(s"输出今日模型推荐的最新结果json文件：${todayModelAdviseJsonFiles.map(_.getName).head}")
+    val subJsonFiles = if(todayModelAdviseJsonFiles.size > 5){
+      todayModelAdviseJsonFiles.take(5)
+    } else {
+      todayModelAdviseJsonFiles
+    }
 
     //TODO 从推荐结果文件中读取结果对象
-    val stockResultJsonList = todayModelAdviseJsonFiles.map(file=>{
+    val stockResultJsonList = subJsonFiles.map(file=>{
       val fileJsonResultArray = JSONArray.parseArray(FileUtils.readFileToString(file, Charset.forName("UTF-8")), classOf[StockResultJson])
       fileJsonResultArray.asScala.map(e=>{
         e.similarity = e.similartyDesc //写入引擎计算的相似度数据
