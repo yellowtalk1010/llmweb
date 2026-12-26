@@ -205,20 +205,6 @@ class TusharePushStockController {
     }
 
 
-    //TODO 从涨停和跌停中获取涨停的板块
-    val hotDtos = this.tushareStock_limit_up_Impl.getStocks(QuerTushareStockDto("", TushareStock_limit_up_Impl.limit_up, trade_date, trade_date)).asScala
-    if(hotDtos!=null && hotDtos.size>0){
-      log.info(s"涨停的日期：${hotDtos.groupBy(_.tradedate).map(_._1).mkString(";")}")
-    }
-    val hotConcepts = hotDtos.map(_.concept).toList
-    val hotFenCiList = FenCi_Util.createFenCi(hotConcepts)._1.take(50) //获取前50个热点词
-
-    val coolDtos = this.tushareStock_limit_down_Impl.getStocks(QuerTushareStockDto("", TushareStock_limit_down_Impl.limit_down, trade_date, trade_date)).asScala
-    if (coolDtos != null && coolDtos.size > 0) {
-      log.info(s"跌停的日期：${coolDtos.groupBy(_.tradedate).map(_._1).mkString(";")}")
-    }
-    val coolConcepts = coolDtos.map(_.concept).toList
-    val coolFenCiList = FenCi_Util.createFenCi(coolConcepts)._1.take(50) //获取前50个冰点词
 
     /***
      * 列出今天模型推荐的全部结果文件集
@@ -311,13 +297,76 @@ class TusharePushStockController {
       })
     }
 
+    //TODO 处理分词信息
+    val fenciTp2 = this.handleFenci(trade_date = trade_date, pushStocks = pushStocks)
+    val hotFenCiList = fenciTp2._1
+    val coolFenCiList = fenciTp2._2
+
+    //处理整个模型推荐的股票分词信息
+    val maplist = pushStocks.map(tp3=>{
+
+      //对推荐股票的板块和概念进行分词
+      val fenciTp2 = FenCi_Util.createFenCi(tp3._2.map(_.concept).toList)
+      val fenci = fenciTp2._2
+
+      val head = (tp3._2 ++ tp3._3).head
+      val map = new util.HashMap[String, Object]()
+      map.put("time", s"${head.file.getName}---【${new SimpleDateFormat("HH:mm:ss").format(new Date())}】---${fenci}")
+      map.put("module", s"【${head.modWinRate}】${head.modDesc}【${head.modClsName}】")
+      map.put("heads", tp3._2.asJava)
+      map.put("histories", tp3._3.asJava)
+      map
+
+    }).asJava
+
+
+    if(maplist.size() == 0){
+      val emptyMap = new util.HashMap[String, Object]()
+      emptyMap.put("time", "无")
+      response.put("data", Array(emptyMap).toList.asJava)
+    }
+    else {
+
+      val str1 = hotFenCiList.map(e=>s"${e._1}/${e._2}").mkString("; ")
+      val str2 = coolFenCiList.map(e=>s"${e._1}/${e._2}").mkString("; ")
+      
+      response.put("data", maplist)
+      response.put("hotStock", Array(s"热点（${hotFenCiList.size}）:${str1}", s"冰点（${coolFenCiList.size}）:${str2}").toList.asJava)
+    }
+
+    response
+
+  }
+
+  /***
+   * 处理分词信息
+   *
+   * @param pushStocks 推荐的股票
+   */
+  private def handleFenci(trade_date: String, pushStocks: List[Tuple3[String, List[StockResultJson], List[StockResultJson]]]): Tuple2[List[(String, Int)],  List[(String, Int)]] = {
+
+
+    //TODO 从涨停和跌停中获取涨停的板块
+    val hotDtos = this.tushareStock_limit_up_Impl.getStocks(QuerTushareStockDto("", TushareStock_limit_up_Impl.limit_up, trade_date, trade_date)).asScala
+    if(hotDtos!=null && hotDtos.size>0){
+      log.info(s"涨停的日期：${hotDtos.groupBy(_.tradedate).map(_._1).mkString(";")}")
+    }
+    val hotConcepts = hotDtos.map(_.concept).toList
+    val hotFenCiList = FenCi_Util.createFenCi(hotConcepts)._1.take(50) //获取前50个热点词
+
+    val coolDtos = this.tushareStock_limit_down_Impl.getStocks(QuerTushareStockDto("", TushareStock_limit_down_Impl.limit_down, trade_date, trade_date)).asScala
+    if (coolDtos != null && coolDtos.size > 0) {
+      log.info(s"跌停的日期：${coolDtos.groupBy(_.tradedate).map(_._1).mkString(";")}")
+    }
+    val coolConcepts = coolDtos.map(_.concept).toList
+    val coolFenCiList = FenCi_Util.createFenCi(coolConcepts)._1.take(50) //获取前50个冰点词
 
     //TODO 按模型推荐处理热点问题
     val hotFenciResDtoList = ListBuffer[FenciResDto]()
     val coolFenciResDtoList = ListBuffer[FenciResDto]()
-    pushStocks.foreach(tp3=>{
+    pushStocks.foreach(tp3 => {
 
-      (tp3._2 ++ tp3._3).foreach(stockResultJson=>{
+      (tp3._2 ++ tp3._3).foreach(stockResultJson => {
         //todo 对推荐的股票所在板块和概念进行分词
         val fenciSet = FenCi_Util.createFenCi(List(stockResultJson.concept))._1.map(_._1).toSet
 
@@ -331,7 +380,7 @@ class TusharePushStockController {
           }).toList.sortBy(_._2).reverse
         )
 
-        val sum1 = coolFenciResDto.fenciList.map(e=>{
+        val sum1 = coolFenciResDto.fenciList.map(e => {
           val rate = new BigDecimal(e._2).divide(new BigDecimal(coolConcepts.size), 3, RoundingMode.UP).floatValue()
           rate.floatValue()
         }).sum
@@ -374,6 +423,8 @@ class TusharePushStockController {
       })
 
     })
+
+
 
     pushStocks.foreach(tp3=>{
       val modName = tp3._1
@@ -431,44 +482,16 @@ class TusharePushStockController {
 
     })
 
-
-    //处理整个模型推荐的股票分词信息
-    val maplist = pushStocks.map(tp3=>{
-
-      //对推荐股票的板块和概念进行分词
-      val fenciTp2 = FenCi_Util.createFenCi(tp3._2.map(_.concept).toList)
-      val fenci = fenciTp2._2
-
-      val head = (tp3._2 ++ tp3._3).head
-      val map = new util.HashMap[String, Object]()
-      map.put("time", s"${head.file.getName}---【${new SimpleDateFormat("HH:mm:ss").format(new Date())}】---${fenci}")
-      map.put("module", s"【${head.modWinRate}】${head.modDesc}【${head.modClsName}】")
-      map.put("heads", tp3._2.asJava)
-      map.put("histories", tp3._3.asJava)
-      map
-
-    }).asJava
-
-
-    if(maplist.size() == 0){
-      val emptyMap = new util.HashMap[String, Object]()
-      emptyMap.put("time", "无")
-      response.put("data", Array(emptyMap).toList.asJava)
-    }
-    else {
-
-      val str1 = hotFenCiList.map(e=>s"${e._1}/${e._2}").mkString("; ")
-      val str2 = coolFenCiList.map(e=>s"${e._1}/${e._2}").mkString("; ")
-      
-      response.put("data", maplist)
-      response.put("hotStock", Array(s"热点（${hotFenCiList.size}）:${str1}", s"冰点（${coolFenCiList.size}）:${str2}").toList.asJava)
-    }
-
-    response
+    (hotFenCiList, coolFenCiList)
 
   }
 
-
+  /***
+   * 处理基本信息
+   *
+   * @param trade_date 交易日期
+   * @param pushStocks 推荐的股票
+   */
   private def handleBaseInfo(trade_date: String, pushStocks: List[Tuple3[String, List[StockResultJson], List[StockResultJson]]]): Unit = {
 
     //TODO 计算历史上出现的次数
