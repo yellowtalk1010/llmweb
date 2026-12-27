@@ -43,7 +43,7 @@ class DoubaoWeb extends IProviderToken{
     }
     println("豆包开始对话")
     //向输入框中输入聊天内容
-    val textarea = this.doubaoChatPage.locator("textarea[placeholder='发消息...']")
+    val textarea = this.doubaoChatPage.locator("p[data-placeholder='发消息或按住空格说话...']")
     textarea.waitFor()
     textarea.fill(chatContext)
 
@@ -64,14 +64,15 @@ class DoubaoWeb extends IProviderToken{
     //https://www.doubao.com/chat/completion
     if(url.contains("doubao") && url.contains("completion")){
       val response = request.response()
+//      val text = response.text()
       response.headers().asScala.map(e=>{
         s"${e._1}:${e._2}"
       }).foreach(l=>{
 //        println(l)
       })
-//      val responseText = response.text() //中文乱码
-//      val bodyStr = new String(responseText.getBytes("ISO-8859-1"), StandardCharsets.UTF_8)
-//      println(responseText)
+      val responseText = response.text() //中文乱码
+      val bodyStr = new String(responseText.getBytes("ISO-8859-1"), StandardCharsets.UTF_8)
+      println(responseText)
 
 //      response.body().take(100).foreach(b => {
 //        print(f"${b & 0xff}%02X ")
