@@ -20,21 +20,25 @@ class TushareStockAnalysisForAIController {
 
   @GetMapping(value=Array("getContent"))
   def getContent(stockCode: String): util.Map[String, Object] = {
-    var lines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
-    if(lines.size==0){
-      val task = new Task_AnalysisStockForAI()
-      task.stockCode = stockCode
-      task.stockName = Dataset_all_stocks_csv_file.getTsStock(stockCode).name
-      task.eastMoneyURL = Dataset_all_stocks_csv_file.getTsStock(stockCode).eastmoneyURL
-      task.taskId = stockCode
-      task.id = stockCode
-      task.chatContent = task.createPrompt()
-      lines = task.chatContent.split("\n").toList
-    }
+
     val map = new util.HashMap[String, Object]()
     map.put("code", s"success")
     map.put("time", s"${System.currentTimeMillis()}")
-    map.put("data", lines.mkString("\n"))
+
+    val markdown = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
+    map.put("llmResult", markdown)
+
+    val task = new Task_AnalysisStockForAI()
+    task.stockCode = stockCode
+    task.stockName = Dataset_all_stocks_csv_file.getTsStock(stockCode).name
+    task.eastMoneyURL = Dataset_all_stocks_csv_file.getTsStock(stockCode).eastmoneyURL
+    task.taskId = stockCode
+    task.id = stockCode
+    task.chatContent = task.createPrompt()
+    val promptLines = task.chatContent.split("\n").toList
+
+    map.put("promptLines", promptLines.mkString("\n"))
+
     map
   }
 
