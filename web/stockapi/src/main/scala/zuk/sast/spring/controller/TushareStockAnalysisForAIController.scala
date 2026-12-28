@@ -9,6 +9,8 @@ import zuk.tu_share.utils.Dataset_all_stocks_csv_file
 
 import java.util
 
+import scala.jdk.CollectionConverters.*
+
 @RestController
 @RequestMapping(value=Array("stockAnalysisForAI"))
 class TushareStockAnalysisForAIController {
@@ -21,12 +23,14 @@ class TushareStockAnalysisForAIController {
   @GetMapping(value=Array("getContent"))
   def getContent(stockCode: String): util.Map[String, Object] = {
 
-    val map = new util.HashMap[String, Object]()
-    map.put("code", s"success")
-    map.put("time", s"${System.currentTimeMillis()}")
+    val response = new util.HashMap[String, Object]()
+    response.put("code", s"success")
+    response.put("time", s"${System.currentTimeMillis()}")
 
-    val markdown = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
-    map.put("llmResult", markdown)
+    val map = new util.HashMap[String, Object]()
+
+    val resultLines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
+    map.put("resultLines", resultLines.mkString("\n"))
 
     val task = new Task_AnalysisStockForAI()
     task.stockCode = stockCode
@@ -36,10 +40,11 @@ class TushareStockAnalysisForAIController {
     task.id = stockCode
     task.chatContent = task.createPrompt()
     val promptLines = task.chatContent.split("\n").toList
-
     map.put("promptLines", promptLines.mkString("\n"))
 
-    map
+    response.put("data", map)
+
+    response
   }
 
   /***

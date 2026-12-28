@@ -47,8 +47,8 @@ function StockMarkdown() {
       if (result.code === "success") {
 
         setMarkdown(
-          typeof result.data === "string"
-            ? result.data
+          typeof result.data.resultLines === "string"
+            ? result.data.resultLines
             : ""
         );
 
