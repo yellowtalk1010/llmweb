@@ -4,7 +4,7 @@ import org.apache.commons.lang3.StringUtils
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.{GetMapping, RequestMapping, RestController}
-import zuk.sast.spring.controller.llm_ai_task.Task_AnalysisStockForAI_ServiceImpl
+import zuk.sast.spring.controller.llm_ai_task.{Task_AnalysisStockForAI, Task_AnalysisStockForAI_ServiceImpl}
 import zuk.tu_share.utils.Dataset_all_stocks_csv_file
 
 import java.util
@@ -20,7 +20,17 @@ class TushareStockAnalysisForAIController {
 
   @GetMapping(value=Array("getContent"))
   def getContent(stockCode: String): util.Map[String, Object] = {
-    val lines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
+    var lines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
+    if(lines.size==0){
+      val task = new Task_AnalysisStockForAI()
+      task.stockCode = stockCode
+      task.stockName = Dataset_all_stocks_csv_file.getTsStock(stockCode).name
+      task.eastMoneyURL = Dataset_all_stocks_csv_file.getTsStock(stockCode).eastmoneyURL
+      task.taskId = stockCode
+      task.id = stockCode
+      task.chatContent = task.createPrompt()
+      lines = task.chatContent.split("\n").toList
+    }
     val map = new util.HashMap[String, Object]()
     map.put("code", s"success")
     map.put("time", s"${System.currentTimeMillis()}")
