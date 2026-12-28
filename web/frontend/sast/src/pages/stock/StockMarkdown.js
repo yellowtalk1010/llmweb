@@ -438,14 +438,16 @@ function StockMarkdown() {
 
       {/* ================= 分析结果 Tab ================= */}
       
-        <div className="w-full">
-          <span style={{ color: "red" }}>
-            {llmResultId}
-          </span>
-        </div>
+       
       
       {activeTab === "result" && (
+        
         <div className="w-full">
+           <div className="w-full">
+            <span style={{ color: "red" }}>
+              {llmResultId}
+            </span>
+          </div>
 
           {llmResult ? (
             <div
