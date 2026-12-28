@@ -30,7 +30,7 @@ class TushareStockAnalysisForAIController {
     val map = new util.HashMap[String, Object]()
 
     val resultLines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
-    map.put("resultLines", resultLines.mkString("\n"))
+    map.put("llmResult", resultLines.mkString("\n"))
 
     val task = new Task_AnalysisStockForAI()
     task.stockCode = stockCode
@@ -39,8 +39,8 @@ class TushareStockAnalysisForAIController {
     task.taskId = stockCode
     task.id = stockCode
     task.chatContent = task.createPrompt()
-    val promptLines = task.chatContent.split("\n").toList
-    map.put("promptLines", promptLines.mkString("\n"))
+    val prompt = task.chatContent
+    map.put("prompt", prompt)
 
     response.put("data", map)
 
