@@ -78,7 +78,7 @@ class TushareStockAnalysisForAIController {
 //      val resultLines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
       val resultLines = FileUtils.readLines(file, "UTF-8").asScala
       map.put("llmResult", resultLines.mkString("\n"))
-      map.put("llmResultId", task.id)
+      map.put("llmResultId", file.getName)
 
       response.put("data", map)
     }
