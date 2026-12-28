@@ -64,14 +64,14 @@ class TushareStockAnalysisForAIController {
     response.put("code", s"success")
     response.put("time", s"${System.currentTimeMillis()}")
 
+    val task = getTask(stockCode)
+    val prompt = task.chatContent //提示词
+
     val file = createFile(createId(llmType, stockCode))
     if(file.exists()){
       val lines = FileUtils.readLines(file, "UTF-8")
 
       val map = new util.HashMap[String, Object]()
-      val task = getTask(stockCode)
-
-      val prompt = task.chatContent //提示词
       map.put("prompt", prompt)
 
       val resultLines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
@@ -82,6 +82,8 @@ class TushareStockAnalysisForAIController {
     }
     else {
       val map = new util.HashMap[String, Object]()
+      map.put("prompt", prompt)
+
       response.put("data", map)
     }
 
