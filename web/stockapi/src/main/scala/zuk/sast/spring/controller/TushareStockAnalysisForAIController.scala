@@ -48,7 +48,7 @@ class TushareStockAnalysisForAIController {
   }
 
   @GetMapping(value=Array("getContent"))
-  def getContent(stockCode: String): util.Map[String, Object] = {
+  def getContent(stockCode: String, llmType: String): util.Map[String, Object] = {
 
     val response = new util.HashMap[String, Object]()
     response.put("code", s"success")
