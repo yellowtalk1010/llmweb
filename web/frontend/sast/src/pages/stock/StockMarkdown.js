@@ -443,6 +443,7 @@ function StockMarkdown() {
       {activeTab === "result" && (
         
         <div className="w-full">
+          
            <div className="w-full">
             <span style={{ color: "red" }}>
               {llmResultId}
