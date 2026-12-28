@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.{GetMapping, PostMapping, RequestBody, RequestMapping, RestController}
 import zuk.sast.spring.controller.llm_ai_task.{Task_AnalysisStockForAI, Task_AnalysisStockForAI_ServiceImpl}
 import zuk.token.providers.llm_ai_tasks.ITask
+import zuk.tu_share.ParseCammandParam
 import zuk.tu_share.utils.Dataset_all_stocks_csv_file
 
 import java.io.File
@@ -32,7 +33,7 @@ class TushareStockAnalysisForAIController {
   @Autowired
   val task_AnalysisStockForAI_ServiceImpl: Task_AnalysisStockForAI_ServiceImpl = null
 
-  val task_ai = "task_ai"
+  val task_ai = "stock_analysis_llm"
 
   @PostMapping(value = Array("update"))
   def update(@RequestBody updateDto: UpdateDto):  util.Map[String, Object] = {
@@ -74,7 +75,8 @@ class TushareStockAnalysisForAIController {
       val map = new util.HashMap[String, Object]()
       map.put("prompt", prompt)
 
-      val resultLines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
+//      val resultLines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
+      val resultLines = FileUtils.readLines(file, "UTF-8").asScala
       map.put("llmResult", resultLines.mkString("\n"))
       map.put("llmResultId", task.id)
 
@@ -107,7 +109,7 @@ class TushareStockAnalysisForAIController {
   }
 
   private def createFile(id: String): File = {
-    val file = new File(s"${task_ai}/${id}.txt")
+    val file = new File(s"${ParseCammandParam.param.engineInfo.MODEL_BACK_TEST_RESULT_dir}/stock_analysis_llm/${id}.txt")
     file
   }
 
