@@ -190,7 +190,7 @@ class TusharePushStockController {
        val sdf = new SimpleDateFormat("yyyy-MM-dd")
        val str = sdf.format(new Date())
       response.put("tradedate", str.replaceAll("-", ""))
-      str
+      str.replaceAll("-", "")
     }
     println(s"推荐结果的交易日期:${trade_date}")
 
