@@ -1,5 +1,6 @@
 package zuk.sast.spring.controller
 
+import org.apache.commons.io.FileUtils
 import org.apache.commons.lang3.StringUtils
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
@@ -8,7 +9,10 @@ import zuk.sast.spring.controller.llm_ai_task.{Task_AnalysisStockForAI, Task_Ana
 import zuk.token.providers.llm_ai_tasks.ITask
 import zuk.tu_share.utils.Dataset_all_stocks_csv_file
 
+import java.io.File
+import java.text.SimpleDateFormat
 import java.util
+import java.util.Date
 import scala.beans.BeanProperty
 import scala.jdk.CollectionConverters.*
 
@@ -28,11 +32,16 @@ class TushareStockAnalysisForAIController {
   @Autowired
   val task_AnalysisStockForAI_ServiceImpl: Task_AnalysisStockForAI_ServiceImpl = null
 
+  val task_ai = "task_ai"
+
   @PostMapping(value = Array("update"))
   def update(@RequestBody updateDto: UpdateDto):  util.Map[String, Object] = {
     val response = new util.HashMap[String, Object]()
     response.put("code", s"success")
     response.put("time", s"${System.currentTimeMillis()}")
+    val file = createFile(createId(updateDto.llmType, updateDto.stockCode))
+    log.info(s"写入结果到文件中:${file.getAbsolutePath}")
+    FileUtils.writeLines(file, updateDto.result.split("\n").toList.asJava)
     response
   }
 
@@ -55,21 +64,69 @@ class TushareStockAnalysisForAIController {
     response.put("code", s"success")
     response.put("time", s"${System.currentTimeMillis()}")
 
-    val map = new util.HashMap[String, Object]()
+    val file = createFile(createId(llmType, stockCode))
+    if(file.exists()){
+      val lines = FileUtils.readLines(file, "UTF-8")
 
+      val map = new util.HashMap[String, Object]()
+      val task = getTask(stockCode)
 
-    val task = getTask(stockCode)
+      val prompt = task.chatContent //提示词
+      map.put("prompt", prompt)
 
-    val prompt = task.chatContent //提示词
-    map.put("prompt", prompt)
+      val resultLines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
+      map.put("llmResult", resultLines.mkString("\n"))
+      map.put("llmResultId", task.id)
 
-    val resultLines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
-    map.put("llmResult", resultLines.mkString("\n"))
-    map.put("llmResultId", task.id)
+      response.put("data", map)
+    }
+    else {
+      val map = new util.HashMap[String, Object]()
+      response.put("data", map)
+    }
 
-    response.put("data", map)
 
     response
+  }
+
+  /**8
+   *
+   * 获取文件名称
+   *
+   * @param llmType
+   * @param stockCode
+   * @return
+   */
+  private def createId(llmType: String, stockCode: String): String = {
+    val sdf = new SimpleDateFormat("yyyyMMdd")
+    val strDate = sdf.format(new Date())
+    val id = s"${strDate}-${llmType}-${stockCode}"
+    id
+  }
+
+  private def createFile(id: String): File = {
+    val file = new File(s"${task_ai}/${id}.txt")
+    file
+  }
+
+  /**
+   * 获取llm的结果
+   *
+   * @param llmType
+   * @param stockCode
+   * @return
+   */
+  private def getLLMResult(llmType: String, stockCode: String): List[String] = {
+    val id = createId(llmType, stockCode)
+    val file = createFile(id)
+    log.info(s"获取文件${file.getAbsolutePath}, ${file.exists()}")
+    if(file.exists()){
+      val lines = FileUtils.readLines(file, "UTF-8")
+      lines.asScala.toList
+    }
+    else {
+      List.empty
+    }
   }
 
   private def getTask(stockCode: String): ITask = {
