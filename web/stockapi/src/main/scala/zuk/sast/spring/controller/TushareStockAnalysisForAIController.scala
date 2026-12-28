@@ -3,13 +3,20 @@ package zuk.sast.spring.controller
 import org.apache.commons.lang3.StringUtils
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.web.bind.annotation.{GetMapping, RequestMapping, RestController}
+import org.springframework.web.bind.annotation.{GetMapping, PostMapping, RequestBody, RequestMapping, RestController}
 import zuk.sast.spring.controller.llm_ai_task.{Task_AnalysisStockForAI, Task_AnalysisStockForAI_ServiceImpl}
 import zuk.tu_share.utils.Dataset_all_stocks_csv_file
 
 import java.util
-
+import scala.beans.BeanProperty
 import scala.jdk.CollectionConverters.*
+
+
+class UpdateDto {
+  @BeanProperty var stockCode: String = ""
+  @BeanProperty var llmType: String = ""
+  @BeanProperty var result: String = ""
+}
 
 @RestController
 @RequestMapping(value=Array("stockAnalysisForAI"))
@@ -19,6 +26,26 @@ class TushareStockAnalysisForAIController {
 
   @Autowired
   val task_AnalysisStockForAI_ServiceImpl: Task_AnalysisStockForAI_ServiceImpl = null
+
+  @PostMapping(value = Array("update"))
+  def update(@RequestBody updateDto: UpdateDto):  util.Map[String, Object] = {
+    val response = new util.HashMap[String, Object]()
+    response.put("code", s"success")
+    response.put("time", s"${System.currentTimeMillis()}")
+    response
+  }
+
+  @GetMapping(value = Array("llms"))
+  def llms():  util.Map[String, Object] = {
+    val map = new util.HashMap[String, Object]()
+    val llms = Array("deepseek", "chatgpt", "grok", "豆包").toList.asJava
+    map.put("llms", llms)
+    val response = new util.HashMap[String, Object]()
+    response.put("code", s"success")
+    response.put("time", s"${System.currentTimeMillis()}")
+    response.put("data", map)
+    response
+  }
 
   @GetMapping(value=Array("getContent"))
   def getContent(stockCode: String): util.Map[String, Object] = {

@@ -1,3 +1,4 @@
+
 import { useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 
@@ -16,12 +17,71 @@ function StockMarkdown() {
   const [llmResult, setLlmResult] = useState("");
   const [prompt, setPrompt] = useState("");
 
+  // 模型列表
+  const [llms, setLlms] = useState([]);
+
+  // 当前选择的模型
+  const [llmType, setLlmType] = useState("");
+
+  // 模型返回结果录入
+  const [modelResult, setModelResult] = useState("");
+
+  // 提交状态
+  const [submitting, setSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState("");
+  const [submitError, setSubmitError] = useState("");
+
   // 当前 Tab：result / prompt
   const [activeTab, setActiveTab] = useState("result");
 
   // Prompt 复制按钮状态
   const [copyText, setCopyText] = useState("复制提示词");
 
+  // 获取模型列表
+  const fetchLlms = async () => {
+
+    try {
+
+      const response = await fetch("/stockAnalysisForAI/llms");
+
+      if (!response.ok) {
+        throw new Error(`模型列表请求失败: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (result.code === "success") {
+
+        const list = Array.isArray(result.data?.llms)
+          ? result.data.llms
+          : [];
+
+        setLlms(list);
+
+        if (list.length > 0) {
+          setLlmType(
+            typeof list[0] === "string"
+              ? list[0]
+              : list[0].value ?? list[0].type ?? list[0].name ?? ""
+          );
+        }
+
+      } else {
+
+        throw new Error(result.message || "模型列表获取失败");
+
+      }
+
+    } catch (e) {
+
+      console.error(e);
+      setSubmitError(e.message || "模型列表获取失败");
+
+    }
+
+  };
+
+  // 获取股票分析内容
   const fetchMarkdown = async () => {
 
     if (!stockCode) {
@@ -68,7 +128,6 @@ function StockMarkdown() {
         setLlmResult(resultContent);
         setPrompt(promptContent);
 
-        // 根据 llmResult 是否为空决定默认 Tab
         setActiveTab(
           resultContent.trim()
             ? "result"
@@ -93,6 +152,7 @@ function StockMarkdown() {
       setLoading(false);
 
     }
+
   };
 
   // 复制 Prompt
@@ -121,11 +181,89 @@ function StockMarkdown() {
       }, 2000);
 
     }
+
+  };
+
+  // 提交模型返回结果
+  const handleSubmitResult = async () => {
+
+    if (!stockCode) {
+      setSubmitError("缺少股票代码");
+      return;
+    }
+
+    if (!llmType) {
+      setSubmitError("请选择模型类型");
+      return;
+    }
+
+    if (!modelResult.trim()) {
+      setSubmitError("请输入模型返回结果");
+      return;
+    }
+
+    try {
+
+      setSubmitting(true);
+      setSubmitMessage("");
+      setSubmitError("");
+
+      const response = await fetch("/stockAnalysisForAI/update", {
+
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+          stockCode: stockCode,
+
+          llmType: llmType,
+
+          result: modelResult
+
+        })
+
+      });
+
+      if (!response.ok) {
+        throw new Error(`提交失败: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (result.code === "success") {
+
+        setSubmitMessage("模型结果提交成功！");
+
+        // 清空输入框
+        setModelResult("");
+
+      } else {
+
+        throw new Error(result.message || "模型结果提交失败");
+
+      }
+
+    } catch (e) {
+
+      console.error(e);
+      setSubmitError(e.message || "提交异常");
+
+    } finally {
+
+      setSubmitting(false);
+
+    }
+
   };
 
   useEffect(() => {
 
     fetchMarkdown();
+    fetchLlms();
 
   }, [stockCode]);
 
@@ -279,33 +417,176 @@ function StockMarkdown() {
 
               <div>
 
-                {prompt ? (
+                {/* 模型结果录入区域 */}
+                <div className="mb-6 p-5 bg-slate-50 border border-slate-200 rounded-lg">
 
-                  <pre
-                    className="
-                      whitespace-pre-wrap
-                      break-words
-                      bg-slate-50
-                      border
-                      border-slate-200
-                      rounded-lg
-                      p-5
-                      text-sm
-                      text-slate-700
-                      leading-7
-                      overflow-x-auto
-                    "
-                  >
-                    {prompt}
-                  </pre>
+                  <h3 className="text-lg font-bold text-slate-800 mb-4">
+                    模型分析结果录入
+                  </h3>
 
-                ) : (
+                  {/* 模型类型选择 */}
+                  <div className="mb-4">
 
-                  <div className="text-gray-400 text-center py-16">
-                    暂无 Prompt 提示词
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      选择模型类型
+                    </label>
+
+                    <select
+                      value={llmType}
+                      onChange={(e) => setLlmType(e.target.value)}
+                      className="
+                        w-full
+                        border border-gray-300
+                        rounded-lg
+                        px-3 py-2
+                        bg-white
+                        text-sm
+                        focus:outline-none
+                        focus:ring-2
+                        focus:ring-blue-500
+                      "
+                    >
+
+                      <option value="">
+                        请选择模型
+                      </option>
+
+                      {llms.map((item, index) => {
+
+                        const value =
+                          typeof item === "string"
+                            ? item
+                            : item.value ?? item.type ?? item.name;
+
+                        const label =
+                          typeof item === "string"
+                            ? item
+                            : item.label ?? item.name ?? item.value ?? item.type;
+
+                        return (
+                          <option key={index} value={value}>
+                            {label}
+                          </option>
+                        );
+
+                      })}
+
+                    </select>
+
                   </div>
 
-                )}
+                  {/* 模型返回结果 */}
+                  <div className="mb-4">
+
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      模型返回结果
+                    </label>
+
+                    <textarea
+                      value={modelResult}
+                      onChange={(e) => setModelResult(e.target.value)}
+                      rows={10}
+                      placeholder="请将 ChatGPT、DeepSeek、Claude 等模型返回的分析结果粘贴到这里..."
+                      className="
+                        w-full
+                        border border-gray-300
+                        rounded-lg
+                        p-4
+                        text-sm
+                        leading-7
+                        resize-y
+                        focus:outline-none
+                        focus:ring-2
+                        focus:ring-blue-500
+                      "
+                    />
+
+                  </div>
+
+                  {/* 提交按钮及字数 */}
+                  <div className="flex items-center justify-between flex-wrap gap-3">
+
+                    <span className="text-xs text-gray-500">
+                      当前输入 {modelResult.length} 个字符
+                    </span>
+
+                    <button
+                      onClick={handleSubmitResult}
+                      disabled={submitting || !modelResult.trim() || !llmType}
+                      className="
+                        px-6 py-2
+                        bg-blue-600
+                        hover:bg-blue-700
+                        disabled:bg-gray-400
+                        text-white
+                        text-sm
+                        font-medium
+                        rounded-lg
+                        shadow
+                        transition-colors
+                      "
+                    >
+                      {submitting ? "正在提交..." : "提交模型结果"}
+                    </button>
+
+                  </div>
+
+                  {/* 提交成功提示 */}
+                  {submitMessage && (
+
+                    <div className="mt-4 text-green-600 text-sm">
+                      ✓ {submitMessage}
+                    </div>
+
+                  )}
+
+                  {/* 提交失败提示 */}
+                  {submitError && (
+
+                    <div className="mt-4 text-red-500 text-sm">
+                      {submitError}
+                    </div>
+
+                  )}
+
+                </div>
+
+                {/* Prompt 原文 */}
+                <div>
+
+                  <h3 className="text-lg font-bold text-slate-800 mb-3">
+                    Prompt 提示词
+                  </h3>
+
+                  {prompt ? (
+
+                    <pre
+                      className="
+                        whitespace-pre-wrap
+                        break-words
+                        bg-slate-50
+                        border
+                        border-slate-200
+                        rounded-lg
+                        p-5
+                        text-sm
+                        text-slate-700
+                        leading-7
+                        overflow-x-auto
+                      "
+                    >
+                      {prompt}
+                    </pre>
+
+                  ) : (
+
+                    <div className="text-gray-400 text-center py-16">
+                      暂无 Prompt 提示词
+                    </div>
+
+                  )}
+
+                </div>
 
               </div>
 
