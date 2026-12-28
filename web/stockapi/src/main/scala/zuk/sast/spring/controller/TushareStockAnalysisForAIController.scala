@@ -33,8 +33,6 @@ class TushareStockAnalysisForAIController {
   @Autowired
   val task_AnalysisStockForAI_ServiceImpl: Task_AnalysisStockForAI_ServiceImpl = null
 
-  val task_ai = "stock_analysis_llm"
-
   @PostMapping(value = Array("update"))
   def update(@RequestBody updateDto: UpdateDto):  util.Map[String, Object] = {
     val response = new util.HashMap[String, Object]()
