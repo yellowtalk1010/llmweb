@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.{GetMapping, PostMapping, RequestBody, RequestMapping, RestController}
 import zuk.sast.spring.controller.llm_ai_task.{Task_AnalysisStockForAI, Task_AnalysisStockForAI_ServiceImpl}
+import zuk.token.providers.llm_ai_tasks.ITask
 import zuk.tu_share.utils.Dataset_all_stocks_csv_file
 
 import java.util
@@ -56,10 +57,22 @@ class TushareStockAnalysisForAIController {
 
     val map = new util.HashMap[String, Object]()
 
+
+    val task = getTask(stockCode)
+
+    val prompt = task.chatContent //提示词
+    map.put("prompt", prompt)
+
     val resultLines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
     map.put("llmResult", resultLines.mkString("\n"))
-    map.put("llmResultId", "uuid")
+    map.put("llmResultId", task.id)
 
+    response.put("data", map)
+
+    response
+  }
+
+  private def getTask(stockCode: String): ITask = {
     val task = new Task_AnalysisStockForAI()
     task.stockCode = stockCode
     task.stockName = Dataset_all_stocks_csv_file.getTsStock(stockCode).name
@@ -67,12 +80,7 @@ class TushareStockAnalysisForAIController {
     task.taskId = stockCode
     task.id = stockCode
     task.chatContent = task.createPrompt()
-    val prompt = task.chatContent
-    map.put("prompt", prompt)
-
-    response.put("data", map)
-
-    response
+    task
   }
 
   /***
