@@ -1,4 +1,3 @@
-
 import { useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 
@@ -11,12 +10,14 @@ function StockMarkdown() {
 
   const [searchParams] = useSearchParams();
 
-  // 从 URL 获取股票代码
   const stockCode = searchParams.get("stockCode");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [markdown, setMarkdown] = useState("");
+
+  // 复制按钮状态
+  const [copyText, setCopyText] = useState("复制全文");
 
   const fetchMarkdown = async () => {
 
@@ -71,6 +72,35 @@ function StockMarkdown() {
     }
   };
 
+  // 复制 Markdown 全文
+  const handleCopy = async () => {
+
+    if (!markdown) {
+      return;
+    }
+
+    try {
+
+      await navigator.clipboard.writeText(markdown);
+
+      setCopyText("复制成功 ✓");
+
+      setTimeout(() => {
+        setCopyText("复制全文");
+      }, 2000);
+
+    } catch (e) {
+
+      console.error("复制失败:", e);
+      setCopyText("复制失败");
+
+      setTimeout(() => {
+        setCopyText("复制全文");
+      }, 2000);
+
+    }
+  };
+
   useEffect(() => {
 
     fetchMarkdown();
@@ -83,11 +113,9 @@ function StockMarkdown() {
 
       {/* 加载状态 */}
       {loading && (
-
         <div className="text-center text-lg py-20">
           数据加载中...
         </div>
-
       )}
 
       {/* 错误提示 */}
@@ -119,9 +147,33 @@ function StockMarkdown() {
 
         <div className="max-w-6xl mx-auto">
 
-          {/* Markdown 展示区域 */}
           <div className="bg-white rounded-xl shadow p-8">
 
+            {/* 顶部工具栏 */}
+            <div className="flex justify-end items-center mb-5">
+
+              <button
+                onClick={handleCopy}
+                disabled={!markdown}
+                className="
+                  px-4 py-2
+                  bg-blue-600
+                  hover:bg-blue-700
+                  disabled:bg-gray-400
+                  text-white
+                  text-sm
+                  font-medium
+                  rounded-lg
+                  shadow
+                  transition-colors
+                "
+              >
+                {copyText}
+              </button>
+
+            </div>
+
+            {/* Markdown 展示区域 */}
             <article
               className="
                 prose prose-slate max-w-none
