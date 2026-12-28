@@ -58,6 +58,7 @@ class TushareStockAnalysisForAIController {
 
     val resultLines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode, true)
     map.put("llmResult", resultLines.mkString("\n"))
+    map.put("llmResultId", "uuid")
 
     val task = new Task_AnalysisStockForAI()
     task.stockCode = stockCode

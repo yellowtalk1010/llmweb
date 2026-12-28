@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
+import { ColorType } from "lightweight-charts";
 
 function StockMarkdown() {
   const [searchParams] = useSearchParams();
@@ -17,6 +18,7 @@ function StockMarkdown() {
   const [error, setError] = useState("");
 
   // 分析内容
+  const [llmResultId, setLlmResultId] = useState("");
   const [llmResult, setLlmResult] = useState("");
   const [prompt, setPrompt] = useState("");
 
@@ -146,6 +148,7 @@ function StockMarkdown() {
 
       // 清除上一个模型的内容，避免显示旧数据
       setLlmResult("");
+      setLlmResultId("");
       setPrompt("");
       setModelResult("");
       setSubmitMessage("");
@@ -175,6 +178,7 @@ function StockMarkdown() {
         const data = result.data || {};
 
         setLlmResult(data.llmResult || "");
+        setLlmResultId(data.llmResultId || "");
         setPrompt(data.prompt || "");
 
       } catch (err) {
@@ -433,6 +437,13 @@ function StockMarkdown() {
       </div>
 
       {/* ================= 分析结果 Tab ================= */}
+      
+        <div className="w-full">
+          <span style={{ color: "red" }}>
+            {llmResultId}
+          </span>
+        </div>
+      
       {activeTab === "result" && (
         <div className="w-full">
 
