@@ -159,7 +159,7 @@ class TushareStockAnalysisForAIController {
     if(files.size>0){
       val llmType = llmTypes.filter(files.head.getName.contains(_)).head
       val lastLine = FileUtils.readLines(files.head, "UTF-8").asScala.filter(StringUtils.isNotBlank(_)).last
-       s"【${llmType}分析，${lastLine.substring(lastLine.indexOf("买："))}】"
+       s"【${llmType}，${lastLine.substring(lastLine.indexOf("买："))}】"
     }
     else {
       "【AI分析未完成】"
