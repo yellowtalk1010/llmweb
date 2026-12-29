@@ -32,7 +32,7 @@ class TushareStockAnalysisForAIController {
 
   @Autowired
   val task_AnalysisStockForAI_ServiceImpl: Task_AnalysisStockForAI_ServiceImpl = null
-
+  val stock_analysis_llm = "stock_analysis_llm"
   val llmTypes = List("deepseek", "chatgpt", "grok", "豆包")
 
   @PostMapping(value = Array("update"))
@@ -103,12 +103,12 @@ class TushareStockAnalysisForAIController {
   private def createId(llmType: String, stockCode: String): String = {
     val sdf = new SimpleDateFormat("yyyyMMdd")
     val strDate = sdf.format(new Date())
-    val id = s"${strDate}-${llmType}-${stockCode}"
+    val id = s"${strDate}-${stockCode}-${llmType}"
     id
   }
 
   private def createFile(id: String): File = {
-    val file = new File(s"${ParseCammandParam.param.engineInfo.MODEL_BACK_TEST_RESULT_dir}/stock_analysis_llm/${id}.txt")
+    val file = new File(s"${ParseCammandParam.param.engineInfo.MODEL_BACK_TEST_RESULT_dir}/${stock_analysis_llm}/${id}.txt")
     file
   }
 
@@ -150,14 +150,28 @@ class TushareStockAnalysisForAIController {
    * @return
    */
   def getResult(stockCode: String): String = {
-    val lines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode)
-    if(lines.size > 0){
-      val lastLine = lines.filter(StringUtils.isNotBlank(_)).last
-      "AI分析" + lastLine.replaceAll("FINISHED", "")
+
+    val strDate = new SimpleDateFormat("yyyyMMdd").format(new Date())
+    val id = s"${strDate}-${stockCode}"
+    val files = new File(s"${ParseCammandParam.param.engineInfo.MODEL_BACK_TEST_RESULT_dir}/${stock_analysis_llm}")
+      .listFiles()
+      .filter(_.getName.startsWith(id))
+    if(files.size>0){
+      val lastLine = FileUtils.readLines(files.head, "UTF-8").asScala.filter(StringUtils.isNotBlank(_)).last
+       "AI分析：" + lastLine.substring(lastLine.indexOf("买："))
     }
     else {
       "AI分析未完成"
     }
+
+//    val lines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode)
+//    if(lines.size > 0){
+//      val lastLine = lines.filter(StringUtils.isNotBlank(_)).last
+//      "AI分析" + lastLine.replaceAll("FINISHED", "")
+//    }
+//    else {
+//      "AI分析未完成"
+//    }
 
   }
 
