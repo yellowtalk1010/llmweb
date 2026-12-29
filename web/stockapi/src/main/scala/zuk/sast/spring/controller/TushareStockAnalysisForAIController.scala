@@ -3,9 +3,8 @@ package zuk.sast.spring.controller
 import org.apache.commons.io.FileUtils
 import org.apache.commons.lang3.StringUtils
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.web.bind.annotation.{GetMapping, PostMapping, RequestBody, RequestMapping, RestController}
-import zuk.sast.spring.controller.llm_ai_task.{Task_AnalysisStockForAI, Task_AnalysisStockForAI_ServiceImpl}
+import org.springframework.web.bind.annotation.*
+import zuk.sast.spring.controller.llm_ai_task.Task_AnalysisStockForAI
 import zuk.token.providers.llm_ai_tasks.ITask
 import zuk.tu_share.ParseCammandParam
 import zuk.tu_share.utils.Dataset_all_stocks_csv_file
@@ -30,8 +29,6 @@ class TushareStockAnalysisForAIController {
 
   private val log = LoggerFactory.getLogger(classOf[TushareStockAnalysisForAIController])
 
-  @Autowired
-  val task_AnalysisStockForAI_ServiceImpl: Task_AnalysisStockForAI_ServiceImpl = null
   val stock_analysis_llm = "stock_analysis_llm"
   val llmTypes = List("deepseek", "chatgpt", "grok", "豆包")
 
@@ -164,15 +161,6 @@ class TushareStockAnalysisForAIController {
     else {
       "【AI分析未完成】"
     }
-
-//    val lines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode)
-//    if(lines.size > 0){
-//      val lastLine = lines.filter(StringUtils.isNotBlank(_)).last
-//      "AI分析" + lastLine.replaceAll("FINISHED", "")
-//    }
-//    else {
-//      "AI分析未完成"
-//    }
 
   }
 
