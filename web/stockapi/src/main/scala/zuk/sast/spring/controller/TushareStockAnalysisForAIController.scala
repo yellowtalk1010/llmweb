@@ -33,6 +33,8 @@ class TushareStockAnalysisForAIController {
   @Autowired
   val task_AnalysisStockForAI_ServiceImpl: Task_AnalysisStockForAI_ServiceImpl = null
 
+  val llmTypes = List("deepseek", "chatgpt", "grok", "豆包")
+
   @PostMapping(value = Array("update"))
   def update(@RequestBody updateDto: UpdateDto):  util.Map[String, Object] = {
     val response = new util.HashMap[String, Object]()
@@ -47,8 +49,7 @@ class TushareStockAnalysisForAIController {
   @GetMapping(value = Array("llms"))
   def llms():  util.Map[String, Object] = {
     val map = new util.HashMap[String, Object]()
-    val llms = Array("deepseek", "chatgpt", "grok", "豆包").toList.asJava
-    map.put("llms", llms)
+    map.put("llms", llmTypes.asJava)
     val response = new util.HashMap[String, Object]()
     response.put("code", s"success")
     response.put("time", s"${System.currentTimeMillis()}")
