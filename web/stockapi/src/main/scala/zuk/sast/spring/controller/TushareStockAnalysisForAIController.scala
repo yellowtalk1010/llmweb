@@ -158,10 +158,10 @@ class TushareStockAnalysisForAIController {
       .filter(_.getName.startsWith(id))
     if(files.size>0){
       val lastLine = FileUtils.readLines(files.head, "UTF-8").asScala.filter(StringUtils.isNotBlank(_)).last
-       "AI分析：" + lastLine.substring(lastLine.indexOf("买："))
+       s"【AI分析，${lastLine.substring(lastLine.indexOf("买："))}】"
     }
     else {
-      "AI分析未完成"
+      "【AI分析未完成】"
     }
 
 //    val lines = task_AnalysisStockForAI_ServiceImpl.selectTaskResult(stockCode)
