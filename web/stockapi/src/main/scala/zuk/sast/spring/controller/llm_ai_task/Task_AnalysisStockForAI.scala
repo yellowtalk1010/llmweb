@@ -131,7 +131,7 @@ class Task_AnalysisStockForAI extends ITask {
       |
       |全文最后两行，必须严格按以下格式输出综合评分，不得添加其他文字：
       |任务id：${taskId}；
-      |股票代码；股票名称；买：x分；不买x分
+      |股票代码：${stockCode}；股票名称：${stockName}；买：x分；不买x分
       |""".stripMargin
   }
 }
