@@ -1,8 +1,6 @@
 package zuk.tu_share.module
 
-import zuk.similar.{SimilartyDto, SimilartyUtil}
 import zuk.tu_share.dto.ModuleHistoryDailyData
-import zuk.tu_share.utils.{Dataset_model_back_result_dir, Dataset_module_history_rtk_dir, Dataset_moneyflow_dir}
 
 import java.math.{BigDecimal, RoundingMode}
 

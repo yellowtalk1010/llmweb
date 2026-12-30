@@ -5,7 +5,7 @@ import org.apache.commons.io.FileUtils
 import org.apache.commons.lang3.StringUtils
 import org.springframework.web.method.annotation.ModelFactory
 import zuk.tu_share.ParseCammandParam
-import zuk.tu_share.module.MA11_Model
+import zuk.tu_share.module.{MA11_Model, MA9_2_Model}
 import zuk.tu_share.pass.PassFactory
 
 import java.io.File
@@ -34,10 +34,19 @@ object Dataset_model_back_result_dir {
 
   private val modelBackResultMap = new ConcurrentHashMap[String, List[ModelBackResultDto]]()
 
-  def getModelBackResultMap = modelBackResultMap
+  def getModelBackResultMap = {
+    init()
+    modelBackResultMap
+  }
 
-  private def init(): Unit = {
-    val modelClsNameSet: Set[String] = Array(classOf[MA11_Model].getSimpleName).toSet.map(_.toUpperCase)
+  private def init(): Unit = synchronized {
+    if(modelBackResultMap.size() > 0){
+      return
+    }
+    val modelClsNameSet: Set[String] = Array(
+      classOf[MA11_Model].getSimpleName, //添加指定模型回测结果
+      classOf[MA9_2_Model].getSimpleName
+    ).toSet.map(_.toUpperCase)
 
     new File(ParseCammandParam.param.engineInfo.MODEL_BACK_TEST_RESULT_dir)
       .listFiles()

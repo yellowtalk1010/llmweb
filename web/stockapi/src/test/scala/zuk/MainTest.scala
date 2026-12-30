@@ -29,7 +29,7 @@ class MainTest extends AnyFunSuite {
 
     //全量回测
     BackTest.fullBacktestModNameSet = Array(
-      classOf[MA11_Model]
+      classOf[MA9_3_Model]
     ).map(_.getSimpleName.toUpperCase).toSet
 
     //增量回测
