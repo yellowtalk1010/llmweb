@@ -52,6 +52,7 @@ object BackTest {
     classOf[MA10_Model], //这个只做回测，不做引擎分析
     classOf[MA9_1_Model],
     classOf[MA9_2_Model],
+    classOf[MA9_3_Model],
 //    classOf[MA11_Model],
 //    classOf[MA7_Model],
 //    classOf[MA9_Model]
