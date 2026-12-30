@@ -15,7 +15,7 @@ case class StockResultJson(){
   @BeanProperty var area: String = ""
   @BeanProperty var modDesc: String = ""
   @BeanProperty var ts_code: String = ""
-  @BeanProperty var turnoverRate: String = ""
+  @BeanProperty var turnoverRate: String = "" //换手率（活跃度）
   @BeanProperty var name: String = ""
 
   @BeanProperty var limitUp: String = ""

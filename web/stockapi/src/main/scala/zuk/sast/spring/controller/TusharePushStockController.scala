@@ -273,9 +273,10 @@ class TusharePushStockController {
 
     }).map(tp3=>(
         tp3._1,
-        tp3._2.filter(! _.name.contains("ST")).toList, //移除ST股票
-        tp3._3.filter(! _.name.contains("ST"))) //移除ST股票
-      ).filter(tp3=>(tp3._2 ++ tp3._3).size > 0)
+        tp3._2.toList.filter(! _.name.contains("ST")).filter(_.turnoverRate.toFloat > 0.6), //活跃度
+        tp3._3.filter(! _.name.contains("ST")).filter(_.turnoverRate.toFloat > 0.6) //活跃度
+    ) //移除ST股票
+    ).filter(tp3=>(tp3._2 ++ tp3._3).size > 0)
 
     //TODO 添加基本信息
     this.handleBaseInfo(trade_date = trade_date, pushStocks = pushStocks)
