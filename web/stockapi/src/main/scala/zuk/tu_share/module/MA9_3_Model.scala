@@ -28,12 +28,6 @@ class MA9_3_Model extends IModel {
   override def backTestStep: Int = 10
 
   override def run(days: List[ModuleHistoryDailyData]): Unit = {
-    //当前日期回退40天
-    val date = LocalDate.now().minusDays(40)
-    val dateStr = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"))
-
-    val MA9_2_RES_LIST = Dataset_model_back_result_dir.getModelBackResultMap.get(classOf[MA9_2_Model].getSimpleName.toUpperCase)
-    val lastMA9_2_ResList = MA9_2_RES_LIST.filter(_.tradedate.toLong >= dateStr.toLong).groupBy(_.stockCode).map(_._2.reverse.head) //获取近40天
 
     val dayList = if(days.length > 40){
       days.take(40)
@@ -41,6 +35,14 @@ class MA9_3_Model extends IModel {
     else {
       days
     }
+    val lastDay = dayList.last
+
+    //当前日期回退40天
+//    val date = LocalDate.now().minusDays(60)
+//    val dateStr = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"))
+
+    val MA9_2_RES_LIST = Dataset_model_back_result_dir.getModelBackResultMap.get(classOf[MA9_2_Model].getSimpleName.toUpperCase)
+    val lastMA9_2_ResList = MA9_2_RES_LIST.filter(_.tradedate.toLong >= lastDay.trade_date.toLong).groupBy(_.stockCode).map(_._2.reverse.head) //获取近40天
 
     val hitList = dayList.filter(e=>lastMA9_2_ResList.map(_.stockCode).toSet.contains(e.ts_code)).filter(day=>{
       day.ma != null
