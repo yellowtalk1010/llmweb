@@ -51,8 +51,8 @@ object Main {
         classOf[MA7_1_Model],
 //        classOf[MA8_Model], //不做分析，只做回测
         classOf[MA9_Model],
-        classOf[MA9_1_Model],
         classOf[MA9_2_Model],
+        classOf[MA9_3_Model],
         classOf[MA11_Model]
       ).map(_.getSimpleName.toUpperCase).toSet
 
