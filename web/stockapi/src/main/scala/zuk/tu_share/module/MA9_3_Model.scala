@@ -4,6 +4,9 @@ import zuk.similar.{SimilartyDto, SimilartyUtil}
 import zuk.tu_share.dto.ModuleHistoryDailyData
 import zuk.tu_share.utils.Dataset_model_back_result_dir
 
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
 /***
  * 在model9_2中选择放量或暴涨，ma5》ma10》ma20的
  */
@@ -25,16 +28,33 @@ class MA9_3_Model extends IModel {
   override def backTestStep: Int = 10
 
   override def run(days: List[ModuleHistoryDailyData]): Unit = {
+    //当前日期回退40天
+    val date = LocalDate.now().minusDays(40)
+    val dateStr = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"))
+
     val MA9_2_RES_LIST = Dataset_model_back_result_dir.getModelBackResultMap.get(classOf[MA9_2_Model].getSimpleName.toUpperCase)
-    val head = days.head
-    val list = MA9_2_RES_LIST.filter(_.stockCode.equals(head.ts_code))
-    if(list.size>0) {
-      if (head.ma.ma5.compareTo(head.ma.ma10) > 0
-        && head.ma.ma10.compareTo(head.ma.ma20) > 0
-        && head.ma.ma20.compareTo(head.ma.ma30) > 0
-      ) {
-        val tsStock = super.findTsStock(head.ts_code)
+    val lastMA9_2_ResList = MA9_2_RES_LIST.filter(_.tradedate.toLong >= dateStr.toLong).groupBy(_.stockCode).map(_._2.reverse.head) //获取近40天
+
+    val dayList = if(days.length > 40){
+      days.take(40)
+    }
+    else {
+      days
+    }
+
+    val hitList = dayList.filter(e=>lastMA9_2_ResList.map(_.stockCode).toSet.contains(e.ts_code)).filter(day=>{
+      day.ma != null
+      && day.ma.ma5.compareTo(day.ma.ma10) > 0
+      && day.ma.ma10.compareTo(day.ma.ma20) > 0
+      && day.ma.ma20.compareTo(day.ma.ma30) > 0
+    })
+
+    if(hitList.size == 1 ){
+      if(hitList.head.trade_date.equals(dayList.head.trade_date)){
+        //todo 仅出现一次
+        val tsStock = super.findTsStock(dayList.head.ts_code)
         if (tsStock != null) {
+          //todo 并且刚好是今天
           stockDto = new StockDto(days.head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
           stockDto.warningUpperShadow = super.upperShadow(days)
         }
