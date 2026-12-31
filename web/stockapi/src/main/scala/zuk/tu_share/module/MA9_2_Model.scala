@@ -26,7 +26,7 @@ class MA9_2_Model extends IModel {
       val head = days.head
       val preList = days.slice(1, LEN-1)
       val pre = preList.head
-      val minVolDay = preList.minBy(_.vol.toDouble) //最低成交
+      val minVolDay = preList.minBy(_.vol.toDouble) //最低成交量
       if(minVolDay.vol.toDouble >= pre.vol.toDouble
         && pre.change.toFloat < 5
         && pre.change.toFloat > -5
