@@ -29,8 +29,8 @@ class MA9_3_Model extends IModel {
 
   override def run(days: List[ModuleHistoryDailyData]): Unit = {
 
-    val dayList = if(days.length > 40){
-      days.take(40)
+    val dayList = if(days.length > 60){
+      days.take(60)
     }
     else {
       days
