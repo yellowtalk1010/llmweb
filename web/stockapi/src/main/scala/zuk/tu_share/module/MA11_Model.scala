@@ -12,7 +12,7 @@ class MA11_Model extends IModel {
   var stockDto: StockDto = _
   var reason = ""
 
-  val POINT = 35
+  val POINT = 40
 
   override def buyReason(): String = this.reason
 
