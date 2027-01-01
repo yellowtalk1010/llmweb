@@ -80,7 +80,7 @@ class MA9_3_Model extends IModel {
               val volRate = new BigDecimal(hitList.map(_.vol.toFloat).sum / hitList.size)
                   .divide(new BigDecimal(dayList.slice(hitList.size, hitList.size + 5).map(_.vol.toFloat).sum / dayList.slice(hitList.size, hitList.size + 5).size), 4, RoundingMode.DOWN).floatValue()
 
-              stockDto.desc = s"这两日的平均成交量是过去5天平均成交量的${volRate}倍，越大越好"
+              stockDto.desc = s"近2日平均成交量是过去5天平均成交量的${volRate}倍，越大越好"
             }
           }
         }
