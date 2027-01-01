@@ -57,7 +57,7 @@ class MA9_3_Model extends IModel {
       val isContinue = this.isContinue(hitList, days)
       if(isContinue
         && hitList.head.trade_date.equals(dayList.head.trade_date)
-        && hitList.maxBy(_.change.toFloat).change.toFloat > 5
+//        && hitList.maxBy(_.change.toFloat).change.toFloat > 5
       ){
         //todo 仅出现一次
         val tsStock = super.findTsStock(dayList.head.ts_code)
