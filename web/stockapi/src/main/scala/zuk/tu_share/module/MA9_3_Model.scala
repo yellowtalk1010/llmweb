@@ -4,6 +4,7 @@ import zuk.similar.{SimilartyDto, SimilartyUtil}
 import zuk.tu_share.dto.ModuleHistoryDailyData
 import zuk.tu_share.utils.Dataset_model_back_result_dir
 
+import java.math.{BigDecimal, RoundingMode}
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -59,11 +60,13 @@ class MA9_3_Model extends IModel {
           })
 
         if (hitList.size == 2) {
+          val highChangeList = hitList.map(e=>{
+            (new BigDecimal(e.high.toFloat - e.pre_close.toFloat).divide(new BigDecimal(e.pre_close), 5, RoundingMode.DOWN)).multiply(new BigDecimal(100)).floatValue()
+          })
           //连续两天ma5》ma10》ma20》ma30
           val isContinue = this.isContinue(hitList, days)
           if (isContinue
             && hitList.head.trade_date.equals(dayList.head.trade_date)
-//            && hitList.maxBy(_.change.toFloat).change.toFloat > 5
           ) {
             //todo 仅出现一次
             val tsStock = super.findTsStock(dayList.head.ts_code)
