@@ -12,6 +12,8 @@ class MA11_Model extends IModel {
   var stockDto: StockDto = _
   var reason = ""
 
+  val POINT = 35
+
   override def buyReason(): String = this.reason
 
   override def getStockDto(): StockDto = {
@@ -29,7 +31,7 @@ class MA11_Model extends IModel {
       val head = days.head
       val list = days.take(LEN).filter(e=>{
         val lowChange = new BigDecimal(head.high.toFloat - e.low.toFloat).divide(new BigDecimal(e.low.toFloat), 4, RoundingMode.UP).floatValue() * 100
-        lowChange >= 40 //涨幅40%
+        lowChange >= POINT //涨幅35%
       })
       val tsStock = super.findTsStock(head.ts_code)
       val upperPrice = tsStock.calcUpperLimit(tsStock.ts_code, head.pre_close.toFloat)
@@ -37,7 +39,7 @@ class MA11_Model extends IModel {
       if(list.size > 0 
 //        && head.close.toFloat < upperPrice.floatValue() //未涨停
       ) {
-        reason = s"相比${list.head.trade_date}最低价涨幅50%以上"
+        reason = s"相比${list.head.trade_date}最低价涨幅${POINT}%以上"
         this.stockDto = new StockDto(head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
         stockDto.warningUpperShadow = super.upperShadow(days)
       }
@@ -46,7 +48,7 @@ class MA11_Model extends IModel {
 
 
   override def desc(): String = {
-    "7天涨幅40%以上"
+    s"7天涨幅${POINT}%以上"
   }
 
   override def reference: Float = {
