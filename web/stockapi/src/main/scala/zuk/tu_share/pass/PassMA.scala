@@ -19,9 +19,9 @@ class PassMA extends IPass{
   def calStockMA(moduleDaySorted: List[ModuleHistoryDailyData]): List[ModuleHistoryDailyData] = {
 
     val newModuleDayList = ListBuffer[ModuleHistoryDailyData]()
-    for (index <- 0 until moduleDaySorted.size - 31) {
+    for (index <- 0 until moduleDaySorted.size - 61) {
 
-      val subList = moduleDaySorted.slice(index, index + 30)
+      val subList = moduleDaySorted.slice(index, index + 60)
       val stockDayVo = subList.head
 
       val ma = new MA()
@@ -30,11 +30,13 @@ class PassMA extends IPass{
       ma.ma10 = this.cala_ma(subList.take(10))
       ma.ma20 = this.cala_ma(subList.take(20))
       ma.ma30 = this.cala_ma(subList.take(30))
+      ma.ma60 = this.cala_ma(subList.take(60))
 
       ma.avg5 = this.cala_avg(subList.take(5))
       ma.avg10 = this.cala_avg(subList.take(10))
       ma.avg20 = this.cala_avg(subList.take(20))
       ma.avg30 = this.cala_avg(subList.take(30))
+      ma.avg60 = this.cala_avg(subList.take(60))
 
       stockDayVo.ma = ma
 
