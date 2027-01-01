@@ -42,6 +42,11 @@ object Dataset_module_history_rtk_dir {
    * rtk 实时日线数据
    */
   private val RTK_MAP = new ConcurrentHashMap[String, ModuleHistoryDailyData]()
+
+  /***
+   * 加载指定的股票
+   */
+  val FILTER_STOCK_LIST = new ListBuffer[String]()
   
   private val execute = Executors.newSingleThreadExecutor()
   
@@ -157,7 +162,10 @@ object Dataset_module_history_rtk_dir {
     
     if(HISTORY_MAP.size() < 5000){
       //加载历史日线数据
-      STOCKS_MAP.values().asScala.zipWithIndex.foreach((stock, index)=>{
+      STOCKS_MAP.values().asScala.zipWithIndex.filter(e=>{
+        //加载指定的股票日常数据
+        FILTER_STOCK_LIST.size == 0 || FILTER_STOCK_LIST.filter(stockcode=>e._1.ts_code.contains(stockcode)).size > 0
+      }).foreach((stock, index)=>{
         loadStockHistoryData(stock.ts_code)
         println(s"加载历史日线数据:${index+1}/${STOCKS_MAP.size()}")
       })

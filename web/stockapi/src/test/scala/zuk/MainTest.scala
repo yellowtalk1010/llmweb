@@ -5,6 +5,7 @@ import org.scalatest.funsuite.AnyFunSuite
 import zuk.tu_share.backtest.BackTest
 import zuk.tu_share.module.*
 import zuk.tu_share.pass.PassFactory
+import zuk.tu_share.utils.Dataset_module_history_rtk_dir
 
 import java.io.File
 import scala.collection.mutable.ListBuffer
@@ -27,7 +28,10 @@ class MainTest extends AnyFunSuite {
 
   test("main回测测试") {
 
-    //全量回测
+    //加载指定的股票历史数据
+    Dataset_module_history_rtk_dir.FILTER_STOCK_LIST ++= List("600843", "688265")
+
+    //全量回测的模型
     BackTest.fullBacktestModNameSet = Array(
       classOf[MA9_3_Model]
     ).map(_.getSimpleName.toUpperCase).toSet
