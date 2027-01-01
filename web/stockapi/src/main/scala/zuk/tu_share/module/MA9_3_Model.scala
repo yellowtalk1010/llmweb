@@ -41,8 +41,9 @@ class MA9_3_Model extends IModel {
 //    val date = LocalDate.now().minusDays(60)
 //    val dateStr = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"))
 
+    //获取 M9_2 模型回测近60天的结果集
     val MA9_2_RES_LIST = Dataset_model_back_result_dir.getModelBackResultMap.get(classOf[MA9_2_Model].getSimpleName.toUpperCase)
-    val lastMA9_2_ResList = MA9_2_RES_LIST.filter(_.tradedate.toLong >= lastDay.trade_date.toLong).groupBy(_.stockCode).map(_._2.reverse.head) //获取近40天
+    val lastMA9_2_ResList = MA9_2_RES_LIST.filter(_.tradedate.toLong >= lastDay.trade_date.toLong).groupBy(_.stockCode).map(_._2.reverse.head)
 
     val hitList = dayList.filter(e=>lastMA9_2_ResList.map(_.stockCode).toSet.contains(e.ts_code)).filter(day=>{
       day.ma != null
@@ -51,8 +52,13 @@ class MA9_3_Model extends IModel {
       && day.ma.ma20.compareTo(day.ma.ma30) > 0
     })
 
-    if(hitList.size == 1 ){
-      if(hitList.head.trade_date.equals(dayList.head.trade_date)){
+    if(hitList.size == 2 ){
+      //连续两天ma5》ma10》ma20》ma30
+      val isContinue = this.isContinue(hitList, days)
+      if(isContinue
+        && hitList.head.trade_date.equals(dayList.head.trade_date)
+        && hitList.maxBy(_.change.toFloat).change.toFloat > 5
+      ){
         //todo 仅出现一次
         val tsStock = super.findTsStock(dayList.head.ts_code)
         if (tsStock != null) {
@@ -63,6 +69,17 @@ class MA9_3_Model extends IModel {
       }
     }
 
+  }
+
+  //判断是否连续
+  private def isContinue(hitList: List[ModuleHistoryDailyData], days: List[ModuleHistoryDailyData]): Boolean = {
+
+    val minTradedate = hitList.minBy(_.trade_date.toLong).trade_date
+    val maxTradedate = hitList.maxBy(_.trade_date.toLong).trade_date
+
+    val filterDays = days.filter(e=>e.trade_date.toLong >= minTradedate.toLong && e.trade_date.toLong <= maxTradedate.toLong)
+
+    filterDays.size == hitList.size
   }
 
 
