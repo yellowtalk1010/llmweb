@@ -67,6 +67,8 @@ class MA9_3_Model extends IModel {
           val isContinue = this.isContinue(hitList, days)
           if (isContinue
             && hitList.head.trade_date.equals(dayList.head.trade_date)
+//            && new BigDecimal(hitList.maxBy(_.vol.toFloat).vol.toFloat)
+//                .divide(new BigDecimal(dayList.map(_.vol.toFloat).sum / dayList.size), 4, RoundingMode.DOWN).floatValue() >= 2
           ) {
             //todo 仅出现一次
             val tsStock = super.findTsStock(dayList.head.ts_code)
@@ -78,36 +80,8 @@ class MA9_3_Model extends IModel {
           }
         }
 
-
       }
     })
-
-
-//    val lastMA9_2_ResList = ma9_2_res_list .filter(_.tradedate.toLong >= lastDay.trade_date.toLong).groupBy(_.stockCode).map(_._2.reverse.head)
-//
-//    val hitList = dayList.filter(e=>lastMA9_2_ResList.map(_.stockCode).toSet.contains(e.ts_code)).filter(day=>{
-//      day.ma != null
-//      && day.ma.ma5.compareTo(day.ma.ma10) > 0
-//      && day.ma.ma10.compareTo(day.ma.ma20) > 0
-//      && day.ma.ma20.compareTo(day.ma.ma30) > 0
-//    })
-//
-//    if(hitList.size == 2 ){
-//      //连续两天ma5》ma10》ma20》ma30
-//      val isContinue = this.isContinue(hitList, days)
-//      if(isContinue
-//        && hitList.head.trade_date.equals(dayList.head.trade_date)
-////        && hitList.maxBy(_.change.toFloat).change.toFloat > 5
-//      ){
-//        //todo 仅出现一次
-//        val tsStock = super.findTsStock(dayList.head.ts_code)
-//        if (tsStock != null) {
-//          //todo 并且刚好是今天
-//          stockDto = new StockDto(days.head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
-//          stockDto.warningUpperShadow = super.upperShadow(days)
-//        }
-//      }
-//    }
 
   }
 
