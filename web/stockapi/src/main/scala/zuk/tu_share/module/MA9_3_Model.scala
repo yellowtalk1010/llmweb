@@ -34,8 +34,8 @@ class MA9_3_Model extends IModel {
     //    val date = LocalDate.now().minusDays(60)
     //    val dateStr = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"))
 
-    val dayList = if(days.length > 60){
-      days.take(60)
+    val dayList = if(days.length > 40){
+      days.take(40)
     }
     else {
       days
@@ -45,13 +45,12 @@ class MA9_3_Model extends IModel {
 
     //获取 M9_2 模型回测近60天的结果集
     val ma9_2_res_list  = Dataset_model_back_result_dir.getModelBackResultMap.get(classOf[MA9_2_Model].getSimpleName.toUpperCase)
-    val ls = ma9_2_res_list.filter(_.stockCode.equals(lastDay.ts_code))
-    ls.foreach(dto=>{
-
-      if(dayList.last.trade_date.toLong <= dto.tradedate.toLong && dto.tradedate.toLong <= dayList.head.trade_date.toLong){
+    ma9_2_res_list.filter(_.stockCode.equals(lastDay.ts_code)).foreach(resDto=>{
+      // 结果集
+      if(dayList.last.trade_date.toLong <= resDto.tradedate.toLong && resDto.tradedate.toLong <= dayList.head.trade_date.toLong){
 
         val hitList = dayList
-          .filter(_.trade_date.toLong >= dto.tradedate.toLong)
+          .filter(_.trade_date.toLong >= resDto.tradedate.toLong)
           .filter(day => {
             day.ma != null
               && day.ma.ma5.compareTo(day.ma.ma10) > 0
@@ -68,6 +67,7 @@ class MA9_3_Model extends IModel {
           val isContinue = this.isContinue(hitList, days)
           if (isContinue
             && hitList.head.trade_date.equals(dayList.head.trade_date)
+            && hitList.filter(e=>e.open.toFloat < e.close.toFloat).size == hitList.size
           ) {
 
             //这两日的平均成交量，是过去5天平均成交量的多少倍，越大越好
@@ -76,7 +76,7 @@ class MA9_3_Model extends IModel {
 
             //todo 仅出现一次
             val tsStock = super.findTsStock(dayList.head.ts_code)
-            if (tsStock != null && volRate >= 2) {
+            if (tsStock != null && volRate > 1) {
               //todo 并且刚好是今天
               stockDto = new StockDto(days.head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
               stockDto.warningUpperShadow = super.upperShadow(days)
