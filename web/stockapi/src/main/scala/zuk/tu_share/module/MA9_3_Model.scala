@@ -69,16 +69,17 @@ class MA9_3_Model extends IModel {
           if (isContinue
             && hitList.head.trade_date.equals(dayList.head.trade_date)
           ) {
+
+            //这两日的平均成交量，是过去5天平均成交量的多少倍，越大越好
+            val volRate = new BigDecimal(hitList.map(_.vol.toFloat).sum / hitList.size)
+              .divide(new BigDecimal(dayList.slice(hitList.size, hitList.size + 5).map(_.vol.toFloat).sum / dayList.slice(hitList.size, hitList.size + 5).size), 4, RoundingMode.DOWN).floatValue()
+
             //todo 仅出现一次
             val tsStock = super.findTsStock(dayList.head.ts_code)
-            if (tsStock != null) {
+            if (tsStock != null && volRate >= 2) {
               //todo 并且刚好是今天
               stockDto = new StockDto(days.head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
               stockDto.warningUpperShadow = super.upperShadow(days)
-
-              //这两日的平均成交量，是过去5天平均成交量的多少倍，越大越好
-              val volRate = new BigDecimal(hitList.map(_.vol.toFloat).sum / hitList.size)
-                  .divide(new BigDecimal(dayList.slice(hitList.size, hitList.size + 5).map(_.vol.toFloat).sum / dayList.slice(hitList.size, hitList.size + 5).size), 4, RoundingMode.DOWN).floatValue()
 
               stockDto.pushReason = s"近2日平均成交量是过去5天平均成交量的${volRate}倍，越大越好"
             }
