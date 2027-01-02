@@ -68,7 +68,7 @@ class MA9_3_Model extends IModel {
           val isContinue = this.isContinue(hitList, days)
           if (isContinue
             && hitList.head.trade_date.equals(dayList.head.trade_date)
-            && hitList.filter(e=>e.open.toFloat < e.close.toFloat).size == hitList.size
+//            && hitList.filter(e=>e.open.toFloat < e.close.toFloat).size == hitList.size
           ) {
 
             //这两日的平均成交量，是过去5天平均成交量的多少倍，越大越好
@@ -77,7 +77,9 @@ class MA9_3_Model extends IModel {
 
             //todo 仅出现一次
             val tsStock = super.findTsStock(dayList.head.ts_code)
-            if (tsStock != null && volRate > 1) {
+            if (tsStock != null
+//              && volRate > 1
+            ) {
               //todo 并且刚好是今天
               stockDto = new StockDto(days.head.trade_date, tsStock, super.limitUp(days), super.limitDown(days), super.changeUpRate(days))
               stockDto.warningUpperShadow = super.upperShadow(days)
