@@ -34,8 +34,8 @@ class MA9_3_Model extends IModel {
     //    val date = LocalDate.now().minusDays(60)
     //    val dateStr = date.format(DateTimeFormatter.ofPattern("yyyyMMdd"))
 
-    val dayList = if(days.length > 40){
-      days.take(40)
+    val dayList = if(days.length > 60){
+      days.take(60)
     }
     else {
       days
@@ -55,7 +55,7 @@ class MA9_3_Model extends IModel {
             day.ma != null
               && day.ma.ma5.compareTo(day.ma.ma10) > 0
               && day.ma.ma10.compareTo(day.ma.ma20) > 0
-              && day.ma.ma20.compareTo(day.ma.ma30) > 0
+//              && day.ma.ma20.compareTo(day.ma.ma30) > 0
 //              && day.ma.ma30.compareTo(day.ma.ma60) > 0
           })
 
