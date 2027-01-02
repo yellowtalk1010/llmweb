@@ -29,14 +29,14 @@ class PassMA extends IPass{
       ma.ma5 = this.cala_ma(subList.take(5))
       ma.ma10 = this.cala_ma(subList.take(10))
       ma.ma20 = this.cala_ma(subList.take(20))
-      ma.ma20 = this.cala_ma(subList.take(25))
+      ma.ma25 = this.cala_ma(subList.take(25))
       ma.ma30 = this.cala_ma(subList.take(30))
       ma.ma60 = this.cala_ma(subList.take(60))
 
       ma.avg5 = this.cala_avg(subList.take(5))
       ma.avg10 = this.cala_avg(subList.take(10))
       ma.avg20 = this.cala_avg(subList.take(20))
-      ma.avg20 = this.cala_avg(subList.take(25))
+      ma.avg25 = this.cala_avg(subList.take(25))
       ma.avg30 = this.cala_avg(subList.take(30))
       ma.avg60 = this.cala_avg(subList.take(60))
 
