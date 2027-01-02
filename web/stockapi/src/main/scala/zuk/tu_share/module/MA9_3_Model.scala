@@ -55,7 +55,8 @@ class MA9_3_Model extends IModel {
             day.ma != null
               && day.ma.ma5.compareTo(day.ma.ma10) > 0
               && day.ma.ma10.compareTo(day.ma.ma20) > 0
-              && day.ma.ma20.compareTo(day.ma.ma30) > 0
+              && day.ma.ma20.compareTo(day.ma.ma25) > 0
+//              && day.ma.ma20.compareTo(day.ma.ma30) > 0
 //              && day.ma.ma30.compareTo(day.ma.ma60) > 0
           })
 
